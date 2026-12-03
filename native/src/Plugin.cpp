@@ -2340,9 +2340,9 @@ namespace
 		}
 
 		std::optional<dql::contract::Json> ReadCompanionData(const CompanionHttpContext& context,
-			const dql::http::HttpResult& result, std::string& errorCode, bool& definitiveStageInvalidRequest) const
+			const dql::http::HttpResult& result, std::string& errorCode, bool& definitiveStageRefusal) const
 		{
-			definitiveStageInvalidRequest = false;
+			definitiveStageRefusal = false;
 			if (result.outcome != dql::http::Outcome::completed) {
 				errorCode = "transport_uncertain";
 				return std::nullopt;
@@ -2352,8 +2352,8 @@ namespace
 				errorCode = "invalid_response";
 				return std::nullopt;
 			}
-			definitiveStageInvalidRequest = context.kind == CompanionHttpKind::stage &&
-				dql::companion::IsDefinitiveStageInvalidRequest(
+			definitiveStageRefusal = context.kind == CompanionHttpKind::stage &&
+				dql::companion::IsDefinitiveStageRefusal(
 					result.outcome == dql::http::Outcome::completed && result.errorCode == dql::http::ErrorCode::none,
 					result.statusCode, parsed);
 			auto response = std::move(*parsed.value);
@@ -2540,10 +2540,11 @@ namespace
 				return;
 			}
 			if (const auto operation = companionOperations_.find(operationId); operation != companionOperations_.end() &&
-				operation->second.state == "rejected" && operation->second.phase == "stage_refused") {
+				operation->second.state == "rejected" && (operation->second.phase == "stage_refused" ||
+					operation->second.phase == "stage_stale_revision")) {
 				if (request.serverContext && IsCurrentRequest(request) &&
 					dql::policy::CanSendCompanionPcv(AccessState(), *request.serverContext)) {
-					RespondCompanionState(request, operationId, "rejected", operation->second.expected, "stage_refused");
+					RespondCompanionState(request, operationId, "rejected", operation->second.expected, operation->second.phase);
 				}
 				return;
 			}
@@ -2587,17 +2588,17 @@ namespace
 					return;
 				}
 				if (operation != companionOperations_.end() && operation->second.state == "rejected" &&
-					operation->second.phase == "stage_refused") {
+					(operation->second.phase == "stage_refused" || operation->second.phase == "stage_stale_revision")) {
 					if (canReportStatus) {
 						RespondCompanionState(context.uiRequest, context.operationId, "rejected",
-							operation->second.expected, "stage_refused");
+							operation->second.expected, operation->second.phase);
 					}
 					return;
 				}
 			}
 			std::string errorCode;
-			bool definitiveStageInvalidRequest{};
-			auto data = ReadCompanionData(context, result, errorCode, definitiveStageInvalidRequest);
+			bool definitiveStageRefusal{};
+			auto data = ReadCompanionData(context, result, errorCode, definitiveStageRefusal);
 			if (context.kind == CompanionHttpKind::stage) {
 				const auto operation = companionOperations_.find(context.operationId);
 				const bool trackedStageAttempt = operation != companionOperations_.end() &&
@@ -2611,16 +2612,16 @@ namespace
 				if (trackedStageAttempt && data && dql::companion::IsValidStageData(*data, context.operationId)) {
 					operation->second.stagePreparedOrTerminalObserved = true;
 				}
-				if (!data && definitiveStageInvalidRequest && context.stageRefusalEligible && trackedStageAttempt &&
+				if (!data && definitiveStageRefusal && context.stageRefusalEligible && trackedStageAttempt &&
 					operation->second.stageRefusalEligible && operation->second.stageHttpSubmitted &&
 					operation->second.state == "unknown" && !operation->second.stagePreparedOrTerminalObserved &&
 					!operation->second.papyrusInvocationStarted) {
 					operation->second.state = "rejected";
-					operation->second.phase = "stage_refused";
+					operation->second.phase = errorCode == "stale_revision" ? "stage_stale_revision" : "stage_refused";
 					if (IsCurrentRequest(context.uiRequest) && context.uiRequest.serverContext &&
 						dql::policy::CanSendCompanionPcv(AccessState(), *context.uiRequest.serverContext)) {
 						RespondCompanionState(context.uiRequest, context.operationId, "rejected",
-							operation->second.expected, "stage_refused");
+							operation->second.expected, operation->second.phase);
 					}
 					return;
 				}
@@ -3067,7 +3068,7 @@ extern "C" __declspec(dllexport) bool DQL_ValidateBootstrapResponse(
 	}
 }
 
-SKSEPluginInfo(.Version = "0.1.23.0"_v,
+SKSEPluginInfo(.Version = "0.1.24.0"_v,
 	.Name = "WorldOfDramaLlama")
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse)
@@ -3079,7 +3080,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 	SKSE::Init(skse);
 	InitializeNativeLogger();
 	LogEvent("startup", "skse_initialized");
-	LogEvent("startup", "version_0_1_23_0");
+	LogEvent("startup", "version_0_1_24_0");
 	const auto* messaging = SKSE::GetMessagingInterface();
 	const auto* papyrus = SKSE::GetPapyrusInterface();
 	if (!messaging || !papyrus) {

@@ -55,3 +55,7 @@ Preserve UTF-8 and existing per-file line endings during documentation edits. Sc
 - Versioned test suites can reuse an older fixture protocol. Compare the actual producer schema literal, exact key shape, paths and environment mapping with the reused guard before freezing; do not rename its marker with the suite version. PostgreSQL inet::text may include /32: validate the canonical host() result at the identity boundary while retaining raw metadata and strict role/database/namespace ownership checks.
 
 - For cross-language validation, test the full owner whitespace set explicitly; PHP Unicode whitespace includes U+0085 and U+180E that JavaScript whitespace classes do not both cover. Keep optional metadata and unknown-key bounds identical across PHP, JS and native boundaries.
+
+- For native send recovery, cover each proven pre-write refusal at its exact HTTP/code/operation boundary, including expired or replaced scene IDs. Preserve operation freshness, origin and scope fences; unknown status and missing records never prove unsent. When clearing a stale-scene refusal, suppress older in-flight owner reads until a fresh snapshot replaces them.
+
+- Initialize added per-view state fields in both initial state and view-replacement state. Recovery tests must show that fresh Off and Active snapshots can be accepted, as well as proving that stale snapshots stay blocked.

@@ -129,7 +129,7 @@
     perspectives: { mp: [], sas: [] }, perspectiveLimited: { mp: false, sas: false },
     mp: { records: [], nextCursor: null, limited: false }, sas: { issues: [], nextCursor: null, limited: false },
     pending: new Map(), inFlight: new Set(),
-    pcv: { roster: null, status: null, mutationPending: false, mutationUnknown: false, mutationOperationId: null, sendPending: false, sendStatusPending: false, sendOperationId: null, sendUnknownId: null, sendSubmitted: null, sendDraftDiscardedId: null, sendStatusPoll: null, sendStatusRefreshAfterRead: null, draftText: '', lastFocusedControl: null },
+    pcv: { roster: null, status: null, ownerReadEpoch: 0, mutationPending: false, mutationUnknown: false, mutationOperationId: null, sendPending: false, sendStatusPending: false, sendOperationId: null, sendUnknownId: null, sendSubmitted: null, sendDraftDiscardedId: null, sendStatusPoll: null, sendStatusRefreshAfterRead: null, draftText: '', lastFocusedControl: null },
     mail: { actors: [], catalogLimited: false, catalogRevision: null, catalogNextCursor: null, catalogError: null, catalogStopReason: null, catalogSeenCursors: new Set(), searchViewVersion: 0,
       recipientSearch: { compose: { version: 0, lastTerm: null }, mailbox: { version: 0, lastTerm: null } },
       inventory: null, inventoryLoaded: false, items: [], letters: [], selectedLetter: null, mailboxNextCursor: null,
@@ -1007,7 +1007,7 @@
     state.perspectives = { mp: [], sas: [] };
     state.perspectiveLimited = { mp: false, sas: false };
     state.pcv = {
-      roster: null, status: null, mutationPending: false,
+      roster: null, status: null, ownerReadEpoch: 0, mutationPending: false,
       mutationUnknown: state.pcv.mutationUnknown,
       mutationOperationId: state.pcv.mutationOperationId,
       sendPending: false, sendStatusPending: false, sendOperationId: null,
@@ -1405,6 +1405,8 @@
     }
     const discarded = state.pcv.sendDraftDiscardedId === result.operationId;
     const stageRefused = result.state === 'rejected' && result.phase === 'stage_refused';
+    const stageStaleRevision = result.state === 'rejected' && result.phase === 'stage_stale_revision';
+    if (stageStaleRevision) state.pcv.ownerReadEpoch += 1;
     if (result.state === 'consumed') {
       if (submitted.text !== null && !discarded && $('pcv-text').value === submitted.text) {
         $('pcv-text').value = '';
@@ -1418,7 +1420,13 @@
         state.pcv.draftText = submitted.text;
         updatePcvCount();
       }
-      const message = !stageRefused
+      const message = stageStaleRevision
+        ? discarded
+          ? 'PCV rejected the message before sending because its scene changed or expired. You deliberately discarded the draft; check the refreshed scene before another send.'
+          : $('pcv-text').value
+            ? 'PCV rejected the message before sending because its scene changed or expired. Your draft remains here; checking the current scene before another deliberate send.'
+            : 'PCV rejected the message before sending. The draft is no longer available. Enter it again after checking the current scene; it may have changed or expired.'
+        : !stageRefused
         ? `Native resolved this operation as ${result.state}. Review the draft and scene before another deliberate send.`
         : discarded
           ? 'PCV rejected the message before sending. You deliberately discarded the draft; enter it again before sending.'
@@ -1448,8 +1456,10 @@
     renderPcvStatus();
     try {
       requireCapability('pcv.status.read');
+      const ownerReadEpoch = state.pcv.ownerReadEpoch;
       const data = await request('pcv.status.read', {});
       if (!isCurrentContext(context) || state.lastAuthenticatedScopeToken !== scopeToken) return;
+      if (ownerReadEpoch !== state.pcv.ownerReadEpoch || state.pcv.sendStatusRefreshAfterRead) return;
       const status = validPcvStatus(data);
       if (!status) throw failLocal('UNAVAILABLE');
       state.pcv.status = status;
@@ -1604,16 +1614,17 @@
     const context = makeContext();
     let resolvedMutationId = null;
     setStatus('pcv-state', 'Reading the nearby managed cast and current PCV owner state…');
-    const jobs = [
-      request('pcv.roster.read', {}).then((data) => {
+    const rosterRead = request('pcv.roster.read', {}).then((data) => {
         if (!isCurrentContext(context)) return;
         const roster = validRoster(data);
         if (!roster) throw failLocal('UNAVAILABLE');
         state.pcv.roster = roster;
         renderRoster();
-      }).catch((error) => { if (isCurrentContext(context)) setStatus('pcv-state', localError(error), 'error'); }),
-      request('pcv.status.read', {}).then((data) => {
-        if (!isCurrentContext(context)) return;
+      }).catch((error) => { if (isCurrentContext(context)) setStatus('pcv-state', localError(error), 'error'); });
+    const ownerReadEpoch = state.pcv.ownerReadEpoch;
+    const ownerRead = request('pcv.status.read', {}).then((data) => {
+        if (!isCurrentContext(context) || ownerReadEpoch !== state.pcv.ownerReadEpoch) return;
+        if (state.pcv.sendStatusRefreshAfterRead) return;
         const status = validPcvStatus(data);
         if (!status) throw failLocal('UNAVAILABLE');
         state.pcv.status = status;
@@ -1623,8 +1634,8 @@
           state.pcv.mutationOperationId = null;
         }
         renderPcvStatus();
-      }).catch((error) => { if (isCurrentContext(context)) setStatus('pcv-state', localError(error), 'error'); }),
-    ];
+      }).catch((error) => { if (isCurrentContext(context)) setStatus('pcv-state', localError(error), 'error'); });
+    const jobs = [rosterRead, ownerRead];
     state.inFlight.add('pcv.roster.read'); state.inFlight.add('pcv.status.read');
     $('pcv-refresh').disabled = true;
     Promise.allSettled(jobs).finally(() => {
@@ -1693,8 +1704,10 @@
         setStatus('pcv-action-feedback', result.state === 'unknown' ? 'Arm outcome is unknown. Refresh owner status before another change.' : 'PCV rejected this Arm request. Refresh to confirm the current owner status before another change.', 'error');
         return;
       }
+      const ownerReadEpoch = state.pcv.ownerReadEpoch;
       const readback = await request('pcv.status.read', {});
       if (!isCurrentContext(context)) return;
+      if (ownerReadEpoch !== state.pcv.ownerReadEpoch) throw failLocal('UNAVAILABLE');
       const refreshed = validPcvStatus(readback);
       if (!refreshed) throw failLocal('UNAVAILABLE');
       state.pcv.status = refreshed;
@@ -1753,8 +1766,10 @@
         setStatus('pcv-action-feedback', result.state === 'unknown' ? 'End outcome is unknown. Refresh owner status before another change.' : 'PCV rejected End. Refresh to confirm the current owner status before another change.', 'error');
         return;
       }
+      const ownerReadEpoch = state.pcv.ownerReadEpoch;
       const readback = await request('pcv.status.read', {});
       if (!isCurrentContext(context)) return;
+      if (ownerReadEpoch !== state.pcv.ownerReadEpoch) throw failLocal('UNAVAILABLE');
       const refreshed = validPcvStatus(readback);
       if (!refreshed) throw failLocal('UNAVAILABLE');
       state.pcv.status = refreshed;

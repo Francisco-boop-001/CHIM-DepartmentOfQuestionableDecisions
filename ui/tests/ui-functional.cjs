@@ -662,7 +662,7 @@ async function main() {
       await page.getByRole('button', { name: 'Refresh send status' }).click();
       await waitForOperationCount(page, 'pcv.send.status', 2);
       status = await latestRequest(page, 'pcv.send.status');
-      await respond(page, status, { operationId: send.payload.operationId, state: 'rejected', phase: 'stage_refused',
+      await respond(page, status, { operationId: send.payload.operationId, state: 'rejected', phase: 'stage_stale_revision',
         expectedActiveConfigId: newUuid(), expectedPendingConfigId: null });
       assert.equal(await page.locator('#pcv-send').isDisabled(), true, 'a different scene ID cannot release the lock');
       assert.match(await page.locator('#pcv-send-note').innerText(), /does not match the original operation scope and scene/i);
@@ -670,7 +670,7 @@ async function main() {
       await page.getByRole('button', { name: 'Refresh send status' }).click();
       await waitForOperationCount(page, 'pcv.send.status', 3);
       status = await latestRequest(page, 'pcv.send.status');
-      await respond(page, status, { operationId: newUuid(), state: 'rejected', phase: 'stage_refused',
+      await respond(page, status, { operationId: newUuid(), state: 'rejected', phase: 'stage_stale_revision',
         expectedActiveConfigId: activeId, expectedPendingConfigId: null });
       assert.equal(await page.locator('#pcv-send').isDisabled(), true, 'a stale operation ID cannot release the lock');
       assert.doesNotMatch(await page.locator('#pcv-send-note').innerText(), /rejected before sending/i);
@@ -702,6 +702,131 @@ async function main() {
       assert.equal(await page.locator('#pcv-discard-unknown').isHidden(), true, 'confirmed refusal clears the unknown operation lock');
       assert.equal(await page.evaluate(() => window.__bridgeRequests.filter((request) => request.operation === 'pcv.send').length), 1,
         'status recovery never replays the message');
+      await page.close();
+    });
+
+    await test('PCV stale revision on same-scope reopen refreshes an expired scene before another send', async () => {
+      const scope = 'T'.repeat(43);
+      const page = await authenticatedPage(browser, 'scope-pcv-stale-revision-reopen', scope);
+      const { activeId } = await prepareActivePcv(page, 'roster-pcv-stale-revision-reopen');
+      await page.getByLabel('Conversation target').selectOption('npc:one');
+      const draft = 'Keep the full draft after the scene expires.';
+      await page.getByLabel('Your message').fill(draft);
+      await page.locator('#pcv-send').click();
+      const send = await latestRequest(page, 'pcv.send');
+      await respond(page, send, { operationId: send.payload.operationId, state: 'unknown', phase: 'stage_uncertain' });
+      let status = await latestRequest(page, 'pcv.send.status');
+      await respond(page, status, { operationId: send.payload.operationId, state: 'unknown',
+        expectedActiveConfigId: null, expectedPendingConfigId: null });
+
+      await page.getByRole('button', { name: 'Close' }).click();
+      const reopened = await initialize(page, newUuid(), '2');
+      await respond(page, reopened, authenticatedData('scope-pcv-stale-revision-reopened', scope));
+      await page.waitForFunction((value) => document.getElementById('pcv-text').value === value, draft);
+      await waitForOperationCount(page, 'pcv.send.status', 2);
+      status = await latestRequest(page, 'pcv.send.status');
+      assert.equal(status.payload.operationId, send.payload.operationId, 'same-scope reopen recovers the original operation');
+      assert.equal(status.context.nativeGeneration, '2');
+      await respond(page, status, { operationId: send.payload.operationId, state: 'rejected', phase: 'stage_stale_revision',
+        expectedActiveConfigId: activeId, expectedPendingConfigId: null });
+      await page.waitForFunction(() => /PCV rejected the message before sending|Native resolved this operation as rejected/i.test(
+        document.getElementById('pcv-send-note').textContent));
+      assert.match(await page.locator('#pcv-send-note').innerText(), /PCV rejected the message before sending.*changed or expired/i);
+      assert.equal(await page.getByLabel('Your message').inputValue(), draft, 'the full submitted draft remains available');
+      assert.equal(await page.locator('#pcv-send').isDisabled(), true, 'the expired scene cannot re-enable Send');
+      assert.equal(await page.evaluate(() => window.__bridgeRequests.filter((request) => request.operation === 'pcv.send').length), 1,
+        'recovery does not automatically resend the message');
+
+      await waitForOperationCount(page, 'pcv.status.read', 2);
+      const ownerRead = await latestRequest(page, 'pcv.status.read');
+      await respond(page, ownerRead, { state: 'off', activeConfigId: null, pendingConfigId: null, active: null, pending: null });
+      await page.waitForFunction(() => document.getElementById('pcv-current').textContent === 'Off');
+      assert.equal(await page.locator('#pcv-send').isDisabled(), true, 'an authoritative Off snapshot keeps Send disabled');
+      assert.equal(await page.getByLabel('Your message').inputValue(), draft);
+      assert.equal(await page.evaluate(() => window.__bridgeRequests.filter((request) => request.operation === 'pcv.send').length), 1);
+      await page.close();
+    });
+
+    await test('PCV stale revision ignores an old owner reply while a replacement waits for the roster', async () => {
+      const page = await authenticatedPage(browser, 'scope-pcv-stale-revision-race', 'U'.repeat(43));
+      const { scene, activeId } = await prepareActivePcv(page, 'roster-pcv-stale-revision-race');
+      await page.getByLabel('Conversation target').selectOption('npc:one');
+      await page.getByLabel('Your message').fill('Send only after the replacement scene is confirmed.');
+      await page.locator('#pcv-send').click();
+      const send = await latestRequest(page, 'pcv.send');
+      await respond(page, send, { operationId: send.payload.operationId, state: 'unknown', phase: 'stage_uncertain' });
+      const sendStatus = await latestRequest(page, 'pcv.send.status');
+
+      await page.getByRole('button', { name: /refresh cast and status/i }).click();
+      await waitForOperationCount(page, 'pcv.roster.read', 2);
+      await waitForOperationCount(page, 'pcv.status.read', 2);
+      await respond(page, sendStatus, { operationId: send.payload.operationId, state: 'rejected', phase: 'stage_stale_revision',
+        expectedActiveConfigId: activeId, expectedPendingConfigId: null });
+      await page.waitForFunction(() => /PCV rejected the message before sending|Native resolved this operation as rejected/i.test(
+        document.getElementById('pcv-send-note').textContent));
+
+      const staleOwnerRead = await latestRequest(page, 'pcv.status.read');
+      await respond(page, staleOwnerRead, { state: 'active', activeConfigId: activeId, pendingConfigId: null, active: scene, pending: null });
+      assert.equal(await page.locator('#pcv-current').textContent(), 'Unknown', 'the pre-refusal owner reply is ignored');
+      assert.equal(await page.locator('#pcv-send').isDisabled(), true, 'Send stays locked while the replacement read is queued');
+      assert.match(await page.locator('#pcv-send-note').innerText(), /PCV rejected the message before sending.*changed or expired/i);
+      assert.equal(await page.evaluate(() => window.__bridgeRequests.filter((request) => request.operation === 'pcv.send').length), 1);
+
+      const roster = await latestRequest(page, 'pcv.roster.read');
+      await respond(page, roster, { revision: 'roster-pcv-stale-revision-fresh', state: 'ready', actors: [
+        { actorKey: 'npc:one', label: 'Countess One', eligibility: 'eligible', reason: null },
+        { actorKey: 'npc:two', label: 'Countess Two', eligibility: 'eligible', reason: null },
+      ], limited: false });
+      await waitForOperationCount(page, 'pcv.status.read', 3);
+      assert.equal(await page.locator('#pcv-send').isDisabled(), true, 'new cast data alone cannot unlock Send');
+      const replacementOwnerRead = await latestRequest(page, 'pcv.status.read');
+      const replacementActiveId = newUuid();
+      await respond(page, replacementOwnerRead, { state: 'active', activeConfigId: replacementActiveId, pendingConfigId: null,
+        active: scene, pending: null });
+      await page.waitForFunction(() => !document.getElementById('pcv-send').disabled);
+      await page.locator('#pcv-send').click();
+      const nextSend = await latestRequest(page, 'pcv.send');
+      assert.equal(nextSend.payload.expectedActiveConfigId, replacementActiveId, 'only the authoritative replacement ID is used');
+      assert.equal(await page.evaluate(() => window.__bridgeRequests.filter((request) => request.operation === 'pcv.send').length), 2,
+        'a new send occurs only after the user deliberately submits against refreshed owner state');
+      await page.close();
+    });
+
+    await test('PCV stale revision fences an accepted End readback when the replacement owner read fails', async () => {
+      const page = await authenticatedPage(browser, 'scope-pcv-stale-revision-end-readback', 'V'.repeat(43));
+      const { scene, activeId } = await prepareActivePcv(page, 'roster-pcv-stale-revision-end-readback');
+      await page.getByLabel('Conversation target').selectOption('npc:one');
+      await page.getByLabel('Your message').fill('Do not unlock against a stale End readback.');
+      await page.locator('#pcv-send').click();
+      const send = await latestRequest(page, 'pcv.send');
+      await respond(page, send, { operationId: send.payload.operationId, state: 'unknown', phase: 'stage_uncertain' });
+      const sendStatus = await latestRequest(page, 'pcv.send.status');
+
+      await page.locator('#pcv-end').click();
+      const end = await latestRequest(page, 'pcv.end');
+      await respond(page, end, { operationId: end.payload.operationId, state: 'ended',
+        activeConfigId: null, pendingConfigId: null, active: null, pending: null });
+      await waitForOperationCount(page, 'pcv.status.read', 2);
+      const endReadback = await latestRequest(page, 'pcv.status.read');
+      await respond(page, sendStatus, { operationId: send.payload.operationId, state: 'rejected', phase: 'stage_stale_revision',
+        expectedActiveConfigId: activeId, expectedPendingConfigId: null });
+      await page.waitForFunction(() => /PCV rejected the message before sending|Native resolved this operation as rejected/i.test(
+        document.getElementById('pcv-send-note').textContent));
+      await waitForOperationCount(page, 'pcv.status.read', 3);
+      const replacementRead = await latestRequest(page, 'pcv.status.read');
+
+      await respond(page, endReadback, { state: 'active', activeConfigId: activeId, pendingConfigId: null, active: scene, pending: null });
+      await page.waitForFunction(() => !/End request is pending/i.test(document.getElementById('pcv-action-feedback').textContent));
+      await respond(page, replacementRead, null, { ok: false, error: { code: 'unavailable', message: 'Synthetic fresh owner read failure.' } });
+      await page.waitForFunction(() => !document.getElementById('pcv-refresh-send').disabled);
+      assert.equal(await page.locator('#pcv-current').textContent(), 'Unknown', 'the expired scene is not restored by an older accepted-mutation readback');
+      assert.equal(await page.locator('#pcv-send').isDisabled(), true, 'a failed replacement read leaves Send locked');
+      assert.equal(await page.locator('#pcv-arm').isDisabled(), true, 'uncertain End keeps Arm disabled');
+      assert.equal(await page.locator('#pcv-end').isDisabled(), true, 'uncertain End keeps another End disabled');
+      assert.match(await page.locator('#pcv-state').innerText(), /last Arm or End result is uncertain and PCV status is unavailable/i);
+      assert.equal(await page.getByLabel('Your message').inputValue(), 'Do not unlock against a stale End readback.');
+      assert.equal(await page.evaluate(() => window.__bridgeRequests.filter((request) => request.operation === 'pcv.send').length), 1,
+        'neither owner read nor stale refusal automatically resends the input');
       await page.close();
     });
 
@@ -754,11 +879,11 @@ async function main() {
       status = await latestRequest(page, 'pcv.send.status');
       assert.equal(status.payload.operationId, authSend.payload.operationId, 'reauthorization recovers the same operation');
       assert.equal(await page.getByLabel('Your message').inputValue(), '', 'authorization loss clears the private draft');
-      await respond(page, status, { operationId: authSend.payload.operationId, state: 'rejected', phase: 'stage_refused',
+      await respond(page, status, { operationId: authSend.payload.operationId, state: 'rejected', phase: 'stage_stale_revision',
         expectedActiveConfigId: activeId, expectedPendingConfigId: null });
       await page.waitForFunction(() => /PCV rejected the message before sending|Native resolved this operation as rejected/.test(
         document.getElementById('pcv-send-note').textContent));
-      assert.match(await page.locator('#pcv-send-note').innerText(), /PCV rejected the message before sending.*draft is no longer available.*Enter it again before sending/i);
+      assert.match(await page.locator('#pcv-send-note').innerText(), /PCV rejected the message before sending.*draft is no longer available.*Enter it again.*changed or expired/i);
       await waitForOperationCount(page, 'pcv.status.read', 2);
       const ownerRead = await latestRequest(page, 'pcv.status.read');
       await respond(page, ownerRead, { state: 'active', activeConfigId: activeId, pendingConfigId: null, active: scene, pending: null });

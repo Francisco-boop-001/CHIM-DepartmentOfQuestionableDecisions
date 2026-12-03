@@ -355,15 +355,18 @@ namespace dql::companion
 		return expiresAt && *expiresAt > nowUnixSeconds;
 	}
 
-	bool IsDefinitiveStageInvalidRequest(bool requestCompleted, std::uint32_t statusCode,
+	bool IsDefinitiveStageRefusal(bool requestCompleted, std::uint32_t statusCode,
 		const dql::contract::JsonParseResult& parsedResponse)
 	{
-		if (!requestCompleted || statusCode != 400 || !parsedResponse.value) return false;
+		if (!requestCompleted || !parsedResponse.value) return false;
 		const auto& response = *parsedResponse.value;
-		return response.is_object() && response.value("operation", "") == "pcv.companion.stage" &&
-			response.contains("ok") && response["ok"].is_boolean() && !response["ok"].get<bool>() &&
-			response.contains("error") && response["error"].is_object() &&
-			response["error"].contains("code") && response["error"]["code"] == "invalid_request";
+		if (!response.is_object() || response.value("operation", "") != "pcv.companion.stage" ||
+			!response.contains("ok") || !response["ok"].is_boolean() || response["ok"].get<bool>() ||
+			!response.contains("error") || !response["error"].is_object() ||
+			!response["error"].contains("code") || !response["error"]["code"].is_string()) return false;
+		const auto& errorCode = response["error"]["code"].get_ref<const std::string&>();
+		return (statusCode == 400 && errorCode == "invalid_request") ||
+			(statusCode == 409 && errorCode == "stale_revision");
 	}
 
 	std::optional<StatusProjection> ProjectStatus(const dql::contract::Json& data, std::string_view operationId,

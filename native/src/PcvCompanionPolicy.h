@@ -101,7 +101,7 @@ namespace dql::companion
 	[[nodiscard]] bool IsValidStageData(const dql::contract::Json& data, std::string_view operationId);
 	[[nodiscard]] bool IsFreshStageData(const dql::contract::Json& data, std::string_view operationId,
 		std::int64_t nowUnixSeconds);
-	[[nodiscard]] bool IsDefinitiveStageInvalidRequest(bool requestCompleted, std::uint32_t statusCode,
+	[[nodiscard]] bool IsDefinitiveStageRefusal(bool requestCompleted, std::uint32_t statusCode,
 		const dql::contract::JsonParseResult& parsedResponse);
 	[[nodiscard]] std::optional<StatusProjection> ProjectStatus(
 		const dql::contract::Json& data, std::string_view operationId,

@@ -632,3 +632,20 @@ Review: PHP43/43, actual JS bridge and actual Department shell/editor fixtures p
 Review: exact dev.31/dev.32 owner loader and read/commit fixture checks passed. Historical source maps are byte-identical. Captured CHIM archive validation accepted both packages without activation. The normal candidate ZIP changes only the Department server package and rebuilds identically. No runtime, installation or publication work.
 
 Published v0.1.0-prealpha.34 from b5b10ed58fe85d5821f765fd86954c70e295b2f7. All five public assets matched the verified draft and local files. The MO2 ZIP SHA-256 is a6bb404d1b1afc163caca4479088df3bbaf8cfe68898b4d3b9842062a922c134. Installed HTTP, PostgreSQL and Skyrim remain untested.
+
+## Offline expired-scene send lock (2026-12-03)
+
+- [x] Trace the reported stale_revision refusal and preserve the uncertain-send fence; adversarial design review.
+- [x] Add failing regressions, then fix exact native refusal recovery and automatic owner-state refresh.
+- [x] Independently run focused native/UI checks and syntax validation.
+- [x] Run GPT-6.2 Astra/high adversarial review; fix verified findings and repeat relevant checks.
+
+Review: Fixed the exact fresh, correlated HTTP409 stale_revision refusal without broad 4xx or unknown unlocks. Drafts and original operation/scope/scene fences remain intact. Added automatic owner refresh and fenced all four status publication paths against pre-refusal snapshots. Astra/high found and closed delayed Arm/End readbacks and a missing per-view epoch initializer; final re-review found no remaining correctness issues. Coordinator independently passed 10 focused browser cases, targeted native policy 1/1, two real PHP serializer responses through the native parser/classifier, and Plugin.cpp syntax-only compilation. Final source hashes remained unchanged during checks. Receipt: artifacts/department-pcv-stale-refusal-20261203/verification.json. Offline only: no DLL, install, commit, push, publication, WSL, core, servers, database, providers or running-game access.
+## Alpha.3 expired-scene PCV release
+
+- [ ] Seal only the reviewed fix, version metadata and owned task notes; verify the commit export.
+- [ ] Build the companion from clean source, validate PE identity and package exact unchanged plugin payloads.
+- [ ] Run focused packaged UI/native checks and final GPT-6.2 Astra/high release review.
+- [ ] Push tag, verify draft assets, publish, verify anonymous downloads, then advance discovery main non-force.
+
+Review: Pending. No installed-game, live, WSL, CHIM core, database or provider access. Draft download verification uses authentication; public verification follows publication. A repeated package build reuses the single compiled DLL and proves packaging reproducibility only.

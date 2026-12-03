@@ -138,7 +138,7 @@ namespace
 			"223e4567-e89b-12d3-a456-000000000021"));
 	}
 
-	void CheckDefinitiveStageInvalidRequest()
+	void CheckDefinitiveStageRefusal()
 	{
 		const dql::contract::Envelope request{
 			.requestId = "123e4567-e89b-12d3-a456-426614174010",
@@ -151,19 +151,40 @@ namespace
 		const auto refusal = dql::contract::MakeError(request, "invalid_request", "Request is invalid.");
 		const auto parsedRefusal = dql::contract::ParseServerResponse(refusal.dump(), request);
 		CHECK(parsedRefusal.value);
-		CHECK(dql::companion::IsDefinitiveStageInvalidRequest(true, 400, parsedRefusal));
-		CHECK(!dql::companion::IsDefinitiveStageInvalidRequest(false, 400, parsedRefusal));
-		CHECK(!dql::companion::IsDefinitiveStageInvalidRequest(true, 409, parsedRefusal));
+		CHECK(dql::companion::IsDefinitiveStageRefusal(true, 400, parsedRefusal));
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(false, 400, parsedRefusal));
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(true, 409, parsedRefusal));
+
+		const auto staleRevision = dql::contract::MakeError(request, "stale_revision", "The conversation revision changed.");
+		const auto parsedStaleRevision = dql::contract::ParseServerResponse(staleRevision.dump(), request);
+		CHECK(parsedStaleRevision.value);
+		CHECK(dql::companion::IsDefinitiveStageRefusal(true, 409, parsedStaleRevision));
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(false, 409, parsedStaleRevision));
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(true, 400, parsedStaleRevision));
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(true, 500, parsedStaleRevision));
 
 		const auto authFailure = dql::contract::MakeError(request, "unauthorized", "Authorization is required.");
 		const auto parsedAuthFailure = dql::contract::ParseServerResponse(authFailure.dump(), request);
 		CHECK(parsedAuthFailure.value);
-		CHECK(!dql::companion::IsDefinitiveStageInvalidRequest(true, 400, parsedAuthFailure));
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(true, 400, parsedAuthFailure));
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(true, 409,
+			dql::contract::ParseServerResponse(
+				dql::contract::MakeError(request, "conflict", "The operation conflicts.").dump(), request)));
 
-		auto wrongCorrelation = refusal;
+		auto wrongCorrelation = staleRevision;
 		wrongCorrelation["requestId"] = "123e4567-e89b-12d3-a456-426614174012";
-		CHECK(!dql::companion::IsDefinitiveStageInvalidRequest(true, 400,
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(true, 409,
 			dql::contract::ParseServerResponse(wrongCorrelation.dump(), request)));
+
+		auto wrongContext = staleRevision;
+		wrongContext["context"]["serverContext"] = "another-server-context";
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(true, 409,
+			dql::contract::ParseServerResponse(wrongContext.dump(), request)));
+
+		auto wrongStage = staleRevision;
+		wrongStage["operation"] = "pcv.companion.status";
+		CHECK(!dql::companion::IsDefinitiveStageRefusal(true, 409,
+			dql::contract::ParseServerResponse(wrongStage.dump(), request)));
 	}
 }
 
@@ -187,7 +208,7 @@ int main()
 		CHECK(dql::companion::NamesMatchManagedActor("\t\xC3\x89LODIE \xC3\x81vila\r\n", "\xC3\x89lodie \xC3\x81vila"));
 		CheckFreshRosterActorMatches();
 		CheckStageOperationIdHighWater();
-		CheckDefinitiveStageInvalidRequest();
+		CheckDefinitiveStageRefusal();
 		CHECK(dql::companion::FormIdHex(0x00001234) == "00001234");
 		CHECK(dql::companion::FormIdHex(0xFFFFFFFF) == "ffffffff");
 		CHECK(dql::companion::FormIdHex(0x00F00123) == "00f00123");
