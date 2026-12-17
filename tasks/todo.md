@@ -1,3 +1,19 @@
+## Department alpha.5 for CHIM 3.5.2
+
+- [x] Confirm the public alpha.3 base and isolate a new worktree.
+- [x] Verify the stock 3.5.2 request and save-scope contracts. Review the design adversarially.
+- [x] Carry forward the verified Sealed Fates dev.37 integration and update Department for 3.5.2.
+- [x] Exercise Private Conversation and all five capabilities with the packaged server and existing DLL in TEST.
+- [x] Review the final diff and verify the packaged ZIP, catalog archive, and repeat sync.
+
+Use an isolated copy of stock CHIM 3.5.2 and packaged owner code. Keep release and TEST work out of the live server and installed Skyrim.
+
+### Review
+
+GPT-6-LUNA implemented the exact stock main.php pins and kept prior pins. Adversarial review checked the request order and save-scope boundaries. TEST checked pre-authentication and authenticated DLL bootstrap, PCV arm and consumed send, repeat-send refusal, all five owner capabilities, and repeat package sync without a duplicate. The scene test used a disposable PostgreSQL cluster and CLI-only Windows filesystem adjustments in its scratch stage. Gameplay playback remains unverified.
+
+A stock server can lack the save catalog until CHIM initializes it. That pre-existing bootstrap limitation is documented. Stock CHIM 3.5.2 also owns which nearby witnesses it records after speech playback.
+
 # Department dev.18 candidate
 
 Goal: publish a separate TEST-only companion candidate with exact Sealed Fates dev.18 restore fencing and signed-unknown handling. Preserve CHIM core, AIAgent.dll, live data, the original PCV fallback and prealpha.1.

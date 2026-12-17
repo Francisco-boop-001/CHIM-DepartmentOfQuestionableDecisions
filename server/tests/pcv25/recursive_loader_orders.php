@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 const PCV25_CAPTURED_CORE_SHA256 = '1111b724c65b017dbbc7baec6dc32a0cee0277222dc6f3bdb6b7a7414e547552';
+const PCV25_CHIM_352_CORE_SHA256 = '1f90f4c7b69c7c9f45ed04567c35db0f24b87f113d939555575389fee86f36aa';
 const PCV25_LOADER_STAGE_MAP = [
     'installation_guard.php' => 'installation_guard.php',
     'log.php' => 'log.php',
@@ -185,7 +186,7 @@ try {
     }
     $capturedCore = realpath($options['captured-core'] ?? '');
     pcv25RecursiveCheck(is_string($capturedCore) && is_file($capturedCore)
-        && hash_equals(PCV25_CAPTURED_CORE_SHA256, (string)hash_file('sha256', $capturedCore)),
+        && in_array(hash_file('sha256', $capturedCore), [PCV25_CAPTURED_CORE_SHA256, PCV25_CHIM_352_CORE_SHA256], true),
         'Captured CHIM recursive-loader source does not match the pinned offline source.');
     $stageSource = $repo . DIRECTORY_SEPARATOR . 'pcv-companion' . DIRECTORY_SEPARATOR
         . 'private-conversation-v0.1.25' . DIRECTORY_SEPARATOR . 'server';

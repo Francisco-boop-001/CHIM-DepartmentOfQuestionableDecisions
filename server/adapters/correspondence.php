@@ -364,6 +364,37 @@ const QD_CORRESPONDENCE_SOURCE_HASHES_BY_VERSION = [
         'preprocessing.php' => '31fc70b865da5f5db27c5f8187c3b614df4de6b3b1a9ac04578470dfe7ddea1e',
         'index.php' => '80f652abd4bb02771bb2d4e2e7941ce74215c6d080d44d5e7317036a9e82ab0f',
     ],
+    '0.1.0-dev.37' => [
+        'manifest.json' => '8796d9bfdddcc428d76ddcc4643cde8d4f79fa1243944731f5268ebf3fa5097d',
+        'context_pre.php' => '6345e1c7d98c4dd1f9f56b098b692db86789b310ee6084b680d00f04b40547ed',
+        'index.php' => '4a379f8979baadbe4915c111f22e767a27bc69c46b20365360a837e2c0987ce3',
+        'offscreen-service.php' => 'b27dd4d12b59244c23aae97aa10c8ef97e25f3aac321b8fbd177852058c9b629',
+        'offscreen-worker.php' => '555a59351bdd3c7181362e3af978ce76f4302f56430ca666c0ccf6116e62014f',
+        'postrequest.php' => 'ddff0a6c8f8bf9b07022a6a9a0b2696b15e4d2df8d8e42bd185a94cae7f1b5ee',
+        'preprocessing.php' => '31fc70b865da5f5db27c5f8187c3b614df4de6b3b1a9ac04578470dfe7ddea1e',
+        'assets/compose-search.js' => '48349deacdcdf7772ce2ed7345bf311597fc7177f2dc007f46b9bd3bac16e0b5',
+        'lib/runtime.php' => '70c0ca26a082ecebc596e74d7dd84756e4da9ff33f38a3dd15579738da992767',
+        'lib/store.php' => 'de3c188880a1be88d7cb6151ac253a7d42ca3c9f9e3715c53e2ce67199ad7501',
+        'lib/boundaries.php' => '21034b79e36d208b30ed0ea5aa6892581ae6749c5a9190a3b4a422f4f74b7d0f',
+        'lib/bootstrap.php' => 'e367bf1f76d412a0cd334ea0e7045fce60bd259f1432ca09266987372ea4623b',
+        'lib/autonomy_policy.php' => 'db83aa3f1bc85c80c12c57294262ee7d4c93dc4bfcbd9eef4de8ced31b6fba18',
+        'lib/autonomy_store.php' => '9a002ad0d07657330a8c9ddfcb9609c05d02703c37c133b4472331f1e42abde4',
+        'lib/autonomy_host.php' => 'b0ce613ebc7d02d6b3dc539b003022981a07e808208070554a68a105f42fcf12',
+        'lib/offscreen_policy.php' => '23639437e41eafaebd98ec85ce81cf3815ac51365f036c9e33b373fc17504058',
+        'lib/offscreen.php' => '26f9f9a31844bfb433d7d6bf2c996e8ad6e0c9f6c15c5a054d96cb3630e0f439',
+        'lib/offscreen_host.php' => '7ae21d2db282d9de0f1d37ca27a43624343fefd5e371b671a5f543177e1a2155',
+        'lib/companion.php' => '639b7ad0387e6d03b3483968e4c295e293222c043ad0d45e5f1a23d6603237b1',
+        'lib/companion_policy.php' => 'b245767ef4764e82e4fd945f0ab0508993b4095b3bba6012ebeb3a1f09754be5',
+        'lib/companion_host.php' => 'eb94e158b0c0e3bb1497d2efc68c483a01ffd371d1534187e0b054c102561403',
+        'lib/consumers.php' => 'b3621800a80ce366700385ea5c7717cb591c36ed57460d2ba81b1ebc8877040f',
+        'lib/view.php' => '8d9973033bf233facecd3d97899c0d509d5e0a430ead0474d1f28e589e334e92',
+        'migrations/001_initial.sql' => 'b2052570036697147dacb5d041c0a692294af78a83f946e7819d83235e16dc99',
+        'migrations/002_autonomy.sql' => '20e0ba2901f9ff352311e00a706c976c793e1e1185c224afcb599f426acb63d3',
+        'migrations/003_offscreen.sql' => '245ae41800da5d9d291cf25df9e4766059677710241a086c15ca6999d7500855',
+        'migrations/004_restore_state.sql' => 'd6a13622ece3af538996558d892852c5126581d99b4964eec0203a5b5b1a559e',
+        'migrations/005_companion.sql' => 'b5b65588aea68eacd97907b1c548ba0c8d2c00b064b8d2c405a5aba5239a9cee',
+        'migrations/006_history_indexes.sql' => '9691b8ae97f60981e4baca883aecd8d2d615ddbb77c0b90ea1f6efd6c1f58a66',
+    ],
 ];
 
 function qd_correspondence_source_root(): string
@@ -468,7 +499,7 @@ function qd_correspondence_loaded_source_version(): string
 
 function qd_correspondence_version_uses_restore_fence(string $version): bool
 {
-    return in_array($version, ['0.1.0-dev.18', '0.1.0-dev.20', '0.1.0-dev.21', '0.1.0-dev.22', '0.1.0-dev.23', '0.1.0-dev.24', '0.1.0-dev.25', '0.1.0-dev.26', '0.1.0-dev.27', '0.1.0-dev.28', '0.1.0-dev.29', '0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34'], true);
+    return in_array($version, ['0.1.0-dev.18', '0.1.0-dev.20', '0.1.0-dev.21', '0.1.0-dev.22', '0.1.0-dev.23', '0.1.0-dev.24', '0.1.0-dev.25', '0.1.0-dev.26', '0.1.0-dev.27', '0.1.0-dev.28', '0.1.0-dev.29', '0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34', '0.1.0-dev.37'], true);
 }
 
 function qd_correspondence_uses_restore_fence(): bool
@@ -478,27 +509,27 @@ function qd_correspondence_uses_restore_fence(): bool
 
 function qd_correspondence_version_supports_signed_unknown(string $version): bool
 {
-    return in_array($version, ['0.1.0-dev.17', '0.1.0-dev.18', '0.1.0-dev.20', '0.1.0-dev.21', '0.1.0-dev.22', '0.1.0-dev.23', '0.1.0-dev.24', '0.1.0-dev.25', '0.1.0-dev.26', '0.1.0-dev.27', '0.1.0-dev.28', '0.1.0-dev.29', '0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34'], true);
+    return in_array($version, ['0.1.0-dev.17', '0.1.0-dev.18', '0.1.0-dev.20', '0.1.0-dev.21', '0.1.0-dev.22', '0.1.0-dev.23', '0.1.0-dev.24', '0.1.0-dev.25', '0.1.0-dev.26', '0.1.0-dev.27', '0.1.0-dev.28', '0.1.0-dev.29', '0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34', '0.1.0-dev.37'], true);
 }
 
 function qd_correspondence_version_supports_operator_close(string $version): bool
 {
-    return in_array($version, ['0.1.0-dev.20', '0.1.0-dev.21', '0.1.0-dev.22', '0.1.0-dev.23', '0.1.0-dev.24', '0.1.0-dev.25', '0.1.0-dev.26', '0.1.0-dev.27', '0.1.0-dev.28', '0.1.0-dev.29', '0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34'], true);
+    return in_array($version, ['0.1.0-dev.20', '0.1.0-dev.21', '0.1.0-dev.22', '0.1.0-dev.23', '0.1.0-dev.24', '0.1.0-dev.25', '0.1.0-dev.26', '0.1.0-dev.27', '0.1.0-dev.28', '0.1.0-dev.29', '0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34', '0.1.0-dev.37'], true);
 }
 
 function qd_correspondence_version_supports_companion_scheduler(string $version): bool
 {
-    return in_array($version, ['0.1.0-dev.23', '0.1.0-dev.24', '0.1.0-dev.25', '0.1.0-dev.26', '0.1.0-dev.27', '0.1.0-dev.28', '0.1.0-dev.29', '0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34'], true);
+    return in_array($version, ['0.1.0-dev.23', '0.1.0-dev.24', '0.1.0-dev.25', '0.1.0-dev.26', '0.1.0-dev.27', '0.1.0-dev.28', '0.1.0-dev.29', '0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34', '0.1.0-dev.37'], true);
 }
 
 function qd_correspondence_version_supports_pending_resume(string $version): bool
 {
-    return in_array($version, ['0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34'], true);
+    return in_array($version, ['0.1.0-dev.30', '0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34', '0.1.0-dev.37'], true);
 }
 
 function qd_correspondence_version_supports_receipt_check(string $version): bool
 {
-    return in_array($version, ['0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34'], true);
+    return in_array($version, ['0.1.0-dev.31', '0.1.0-dev.32', '0.1.0-dev.33', '0.1.0-dev.34', '0.1.0-dev.37'], true);
 }
 
 function qd_correspondence_runtime_ready(): bool
@@ -569,6 +600,13 @@ function qd_correspondence_load_sources(): string
             if ($source !== realpath($root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative))) {
                 throw new QDServerFault('unavailable');
             }
+        }
+    }
+    if ($version === '0.1.0-dev.37') {
+        if (!function_exists('correspondencePhysicalService')) throw new QDServerFault('unavailable');
+        $source = realpath((new ReflectionFunction('correspondencePhysicalService'))->getFileName() ?: '');
+        if ($source !== realpath($root . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'bootstrap.php')) {
+            throw new QDServerFault('unavailable');
         }
     }
     if (qd_correspondence_current_source_identity($root) !== $identity) throw new QDServerFault('unavailable');
@@ -1063,7 +1101,9 @@ function qd_correspondence_compose_dev18(array $context, callable $withCurrentCo
                         throw new QDServerFault('stale_context');
                     }
 
-                    $service = new CorrespondenceService($store);
+                    $service = qd_correspondence_loaded_source_version() === '0.1.0-dev.37'
+                        ? correspondencePhysicalService($store)
+                        : new CorrespondenceService($store);
                     $actorKeys = [];
                     foreach ($service->actors() as $actor) $actorKeys[$actor['key']] = $actor;
                     foreach ([$input['author'], $input['recipient'], $input['claimed_sender']] as $actorKey) {
@@ -1426,10 +1466,18 @@ function qd_correspondence_resume(stdClass $payload, array $context): array
                 static fn() => correspondenceNativeConnection(),
                 static function ($connection): void { qd_correspondence_close_owned_pg_connection($connection); },
                 static function ($connection) use ($authority, $scopeKey, $requestId, $wireOperationId, $originalToken, $beginCommit): array {
+                    $commitStarted = false;
+                    $prepareNote = static function (string $title, string $body) use ($authority, $beginCommit, &$commitStarted): bool {
+                        if (qd_correspondence_loaded_source_version() === '0.1.0-dev.37' && !$commitStarted) {
+                            $beginCommit();
+                            $commitStarted = true;
+                        }
+                        return correspondencePrepareCoreNote($authority['coreRoot'], $title, $body);
+                    };
                     $store = new CorrespondencePgStore(
                         $connection,
                         static fn($candidate): ?string => $candidate->observedExecutor(),
-                        static fn(string $title, string $body): bool => correspondencePrepareCoreNote($authority['coreRoot'], $title, $body),
+                        $prepareNote,
                         $authority['coreRoot'] . DIRECTORY_SEPARATOR . 'log' . DIRECTORY_SEPARATOR . 'playthrough_runtime' . DIRECTORY_SEPARATOR . 'correspondence.restore.json',
                     );
                     $store->ensureSchema();
@@ -1442,8 +1490,13 @@ function qd_correspondence_resume(stdClass $payload, array $context): array
                     } catch (Throwable) {
                         throw new QDServerFault('stale_context');
                     }
-                    $commitStore = qd_correspondence_commit_boundary_store($store, $beginCommit);
-                    $service = new CorrespondenceService($commitStore);
+                    if (qd_correspondence_loaded_source_version() === '0.1.0-dev.37') {
+                        $commitStore = $store;
+                        $service = correspondencePhysicalService($store);
+                    } else {
+                        $commitStore = qd_correspondence_commit_boundary_store($store, $beginCommit);
+                        $service = new CorrespondenceService($commitStore);
+                    }
                     $response = $store->transaction(static function () use ($store, $commitStore, $service, $connection, $scopeKey, $requestId, $wireOperationId, $originalToken): array {
                         $store->assertRestoreToken($originalToken);
                         $active = qd_runtime_active_playthrough($connection);
@@ -1513,6 +1566,23 @@ function qd_correspondence_receipt_check_guard(CorrespondenceService $service, o
     $companionRows = qd_correspondence_companion_decision_rows($store, $doc);
     $integrity = qd_correspondence_document_integrity($store, $doc, $companionRows);
     if (!$integrity) return [$documentId, $doc, $result, 'integrity_unavailable', $ownerState];
+    $sourceVersion = qd_correspondence_loaded_source_version();
+    $operation = null;
+    $operationId = $doc['operation_id'] ?? null;
+    if ($sourceVersion === '0.1.0-dev.37' && is_string($operationId) && qd_is_uuid($operationId)) {
+        $operation = $store->loadOperation($operationId);
+        if (!is_array($operation) || ($operation['operation_id'] ?? null) !== $operationId
+            || ($operation['document_id'] ?? null) !== $documentId || ($operation['playthrough_id'] ?? null) !== $scope) {
+            return [$documentId, $doc, $result, 'integrity_unavailable', $ownerState];
+        }
+        if (!qd_correspondence_dev37_operation_phase_valid($sourceVersion, $doc, $operation)) {
+            return [$documentId, $doc, $result, 'integrity_unavailable', $ownerState];
+        }
+        if (array_key_exists('renderer_gate', $operation)
+            && ($operation['renderer_delivery_queued'] ?? null) !== true) {
+            return [$documentId, $doc, $result, 'not_dispatched', $ownerState];
+        }
+    }
     if (!is_array($companionRows)) return [$documentId, $doc, $result, 'integrity_unavailable', $ownerState];
     if ($companionRows !== []) return [$documentId, $doc, $result, 'companion_owned', $ownerState];
     $autonomyChild = qd_correspondence_autonomy_child($store, $doc);
@@ -1523,15 +1593,23 @@ function qd_correspondence_receipt_check_guard(CorrespondenceService $service, o
             : 'operation_unavailable';
         return [$documentId, $doc, $result, $reason, $ownerState];
     }
-    $operationId = $doc['operation_id'] ?? null;
     if (!is_string($operationId) || !qd_is_uuid($operationId)
         || ($status['operation_id'] ?? null) !== $operationId) {
         return [$documentId, $doc, $result, 'integrity_unavailable', $ownerState];
     }
-    $operation = $store->loadOperation($operationId);
+    $operation ??= $store->loadOperation($operationId);
     if (!is_array($operation) || ($operation['operation_id'] ?? null) !== $operationId
         || ($operation['document_id'] ?? null) !== $documentId || ($operation['playthrough_id'] ?? null) !== $scope) {
         return [$documentId, $doc, $result, 'integrity_unavailable', $ownerState];
+    }
+    if ($sourceVersion === '0.1.0-dev.37' && array_key_exists('renderer_gate', $operation)) {
+        $gate = $operation['renderer_gate'];
+        if (($gate['scheduler'] ?? null) === 'companion' || ($gate['companion_owned'] ?? null) === true) {
+            return [$documentId, $doc, $result, 'companion_owned', $ownerState];
+        }
+        if (($gate['scheduler'] ?? null) === 'autonomy') {
+            return [$documentId, $doc, $result, 'operation_unavailable', $ownerState];
+        }
     }
     return [$documentId, $doc, $result, null, $ownerState];
 }
@@ -1924,7 +2002,7 @@ function qd_correspondence_document_integrity(object $store, array $doc, ?array 
         $hasGift = array_key_exists('gift', $doc);
         $hasOperatorClose = array_key_exists('operator_close', $doc);
         $documentKeys = ['document_id', 'playthrough_id', 'request_id', 'request_hash', 'body', 'attachments', 'operation_id', 'author', 'payer', 'recipient', 'claimed_sender', 'title', 'anchor'];
-        if ($hasGift && $version !== '0.1.0-dev.34') return false;
+        if ($hasGift && !in_array($version, ['0.1.0-dev.34', '0.1.0-dev.37'], true)) return false;
         if ($hasGift) $documentKeys[] = 'gift';
         if ($hasOperatorClose && qd_correspondence_version_supports_operator_close($version)) $documentKeys[] = 'operator_close';
         correspondenceKeys($doc, $documentKeys);
@@ -2013,6 +2091,63 @@ function qd_correspondence_bridge_receipt_wire_order(array $receipt): ?array
     return $orderedReceipt;
 }
 
+function qd_correspondence_dev37_renderer_gate_valid(array $operation): bool
+{
+    $hasGate = array_key_exists('renderer_gate', $operation);
+    $hasDeliveryMarker = array_key_exists('renderer_delivery_queued', $operation);
+    if (!$hasGate) return !$hasDeliveryMarker;
+    $gate = $operation['renderer_gate'];
+    if (!is_array($gate)) return false;
+    $hasScheduler = array_key_exists('scheduler', $gate);
+    $hasLegacyOwner = array_key_exists('companion_owned', $gate);
+    if ($hasScheduler === $hasLegacyOwner) return false;
+    try {
+        correspondenceKeys($gate, $hasScheduler
+            ? ['restore', 'interaction', 'issued_at', 'scheduler']
+            : ['restore', 'interaction', 'issued_at', 'companion_owned']);
+    } catch (Throwable) {
+        return false;
+    }
+    if (!is_string($gate['restore'] ?? null) || $gate['restore'] === '' || strlen($gate['restore']) > 256
+        || (($gate['interaction'] ?? null) !== null && (!is_int($gate['interaction']) || $gate['interaction'] < 0))
+        || !is_int($gate['issued_at'] ?? null) || $gate['issued_at'] < 1) {
+        return false;
+    }
+    if ($hasScheduler) {
+        if (!in_array($gate['scheduler'], [null, 'companion', 'autonomy'], true)) return false;
+    } elseif (!is_bool($gate['companion_owned'])) {
+        return false;
+    }
+    return !$hasDeliveryMarker || $operation['renderer_delivery_queued'] === true;
+}
+
+function qd_correspondence_dev37_operation_phase_valid(string $sourceVersion, array $doc, array $operation): bool
+{
+    if ($sourceVersion !== '0.1.0-dev.37') return true;
+    if (!qd_correspondence_dev37_renderer_gate_valid($operation)) return false;
+    $hasGate = array_key_exists('renderer_gate', $operation);
+    $deliveryQueued = ($operation['renderer_delivery_queued'] ?? null) === true;
+    $hasGiftProof = array_key_exists('gift_proof', $operation);
+    $receipt = $operation['receipt'] ?? null;
+    if ($hasGiftProof && (($doc['gift'] ?? null) !== true || !is_array($receipt)
+        || ($operation['gift_proof'] !== null && (!is_string($operation['gift_proof'])
+            || preg_match('/\A[a-f0-9]{64}\z/D', $operation['gift_proof']) !== 1)))) return false;
+    if ($hasGate && !$deliveryQueued) {
+        if ($hasGiftProof) return false;
+        if ($receipt === null) return true;
+        return is_array($receipt)
+            && ($receipt['status'] ?? null) === 'failed'
+            && in_array($receipt['reason'] ?? null, ['renderer_not_ready', 'renderer_bridge_update_required'], true)
+            && ($receipt['note_form_id'] ?? null) === 0
+            && ($receipt['attachments'] ?? null) === [];
+    }
+    if ($hasGate && $deliveryQueued && ($doc['gift'] ?? null) === true
+        && is_array($receipt) && ($receipt['status'] ?? null) === 'delivered' && !$hasGiftProof) {
+        return false;
+    }
+    return true;
+}
+
 function qd_correspondence_validate_receipt(object $store, mixed $connection, array $doc, ?array $operation, ?callable $physicalItemResolver = null, ?callable $physicalActorResolver = null, ?array $companionRows = null, ?bool $documentIntegrity = null): array
 {
     if (!($documentIntegrity ?? qd_correspondence_document_integrity($store, $doc, $companionRows))
@@ -2025,10 +2160,11 @@ function qd_correspondence_validate_receipt(object $store, mixed $connection, ar
     }
     $receipt = $operation['receipt'];
     try {
+        $sourceVersion = qd_correspondence_loaded_source_version();
         $ownerAttachments = correspondenceAttachments($doc['attachments']);
         $hasGiftProof = array_key_exists('gift_proof', $operation);
-        if ($hasGiftProof) {
-            if (qd_correspondence_loaded_source_version() !== '0.1.0-dev.34' || ($doc['gift'] ?? null) !== true
+        if ($hasGiftProof && $sourceVersion !== '0.1.0-dev.37') {
+            if ($sourceVersion !== '0.1.0-dev.34' || ($doc['gift'] ?? null) !== true
                 || ($operation['gift_proof'] !== null && (!is_string($operation['gift_proof'])
                     || preg_match('/\A[a-f0-9]{64}\z/D', $operation['gift_proof']) !== 1))) {
                 return ['confirmed' => false, 'failed' => false, 'partial' => false, 'attachments' => []];
@@ -2037,6 +2173,13 @@ function qd_correspondence_validate_receipt(object $store, mixed $connection, ar
         }
         $operationKeys = ['protocol_version', 'document_id', 'operation_id', 'receipt_id', 'playthrough_id', 'scope_token', 'nonce', 'recipient', 'payer', 'title', 'renderer_key', 'attachments', 'receipt', 'receipt_anchor', 'source', 'dispatch_anchor'];
         if ($hasGiftProof) $operationKeys[] = 'gift_proof';
+        if ($sourceVersion === '0.1.0-dev.37') {
+            if (!qd_correspondence_dev37_operation_phase_valid($sourceVersion, $doc, $operation)) {
+                return ['confirmed' => false, 'failed' => false, 'partial' => false, 'attachments' => []];
+            }
+            if (array_key_exists('renderer_gate', $operation)) $operationKeys[] = 'renderer_gate';
+            if (array_key_exists('renderer_delivery_queued', $operation)) $operationKeys[] = 'renderer_delivery_queued';
+        }
         correspondenceKeys($operation, $operationKeys);
         foreach (['document_id', 'operation_id', 'receipt_id', 'scope_token'] as $key) correspondenceUuidCheck($operation[$key] ?? null);
         if (($operation['protocol_version'] ?? null) !== 1 || ($operation['playthrough_id'] ?? null) !== $doc['playthrough_id']
@@ -2119,7 +2262,7 @@ function qd_correspondence_validate_receipt(object $store, mixed $connection, ar
         $confirmedItems = [];
         $partial = ($receipt['note_form_id'] ?? 0) !== 0;
         $signedUnknownVersion = ($receipt['status'] ?? null) === 'unknown'
-            && qd_correspondence_version_supports_signed_unknown(qd_correspondence_loaded_source_version());
+            && qd_correspondence_version_supports_signed_unknown($sourceVersion);
         foreach ($receipt['attachments'] as $actual) {
             if (!is_array($actual)) return ['confirmed' => false, 'failed' => false, 'partial' => false, 'attachments' => []];
             correspondenceKeys($actual, ['form_id', 'quantity', 'before_source', 'after_source', 'before_recipient', 'after_recipient']);

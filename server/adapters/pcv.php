@@ -5,6 +5,8 @@ const QD_PCV_EXPECTED_VERSION = '0.1.25';
 const QD_PCV_CATALOG_MAX_ROWS = 4096;
 const QD_PCV_EXPECTED_CORE_MAIN_SHA256 = '3619049e6d54493a77b19c09f8b70420e3c35427545a8bb6e95e93c6fe57ebac';
 const QD_PCV_EXPECTED_CORE_MAIN_WINDOWS_CRLF_SHA256 = '9686a446bb4a2e2c02def2b59c87190734b30ba4382781bd71ea0df96baf6ff9';
+const QD_PCV_CORE_MAIN_352_SHA256 = '200281ea4d9a374add54cb7688e24780df8eafb05fbde767110628db6ff51c98';
+const QD_PCV_CORE_MAIN_352_WINDOWS_CRLF_SHA256 = 'ab7e2c8495b4fdcf727ca6544b0a03c336a856081a92e072de3e477909fc8dc0';
 // The reviewed capture changes only npcspellcast event logging; player input paths remain pinned to upstream.
 const QD_PCV_EXPECTED_CORE_MAIN_DEPARTMENT_CAPTURE_SHA256 = '374085e7190495e5372d8604f1d8ecbe7bbe7fda8ec76a238eb7b81fd19a08ec';
 const QD_PCV_EXPECTED_OWNER_SOURCE_HASHES = [
@@ -403,13 +405,16 @@ function qd_pcv_stock_main_matches_pin(string $mainPath): bool
         return false;
     }
     $rawHash = strtolower($rawHash);
-    if (hash_equals(QD_PCV_EXPECTED_CORE_MAIN_SHA256, $rawHash)) {
+    if (hash_equals(QD_PCV_EXPECTED_CORE_MAIN_SHA256, $rawHash) || hash_equals(QD_PCV_CORE_MAIN_352_SHA256, $rawHash)) {
         return true;
     }
     if (hash_equals(QD_PCV_EXPECTED_CORE_MAIN_DEPARTMENT_CAPTURE_SHA256, $rawHash)) {
         return true;
     }
-    if (!hash_equals(QD_PCV_EXPECTED_CORE_MAIN_WINDOWS_CRLF_SHA256, $rawHash)) {
+    $expectedLf = hash_equals(QD_PCV_EXPECTED_CORE_MAIN_WINDOWS_CRLF_SHA256, $rawHash)
+        ? QD_PCV_EXPECTED_CORE_MAIN_SHA256
+        : (hash_equals(QD_PCV_CORE_MAIN_352_WINDOWS_CRLF_SHA256, $rawHash) ? QD_PCV_CORE_MAIN_352_SHA256 : null);
+    if ($expectedLf === null) {
         return false;
     }
     $source = @file_get_contents($mainPath);
@@ -418,7 +423,7 @@ function qd_pcv_stock_main_matches_pin(string $mainPath): bool
     }
     $lf = str_replace("\r\n", "\n", $source);
     return !str_contains($lf, "\r")
-        && hash_equals(QD_PCV_EXPECTED_CORE_MAIN_SHA256, hash('sha256', $lf));
+        && hash_equals($expectedLf, hash('sha256', $lf));
 }
 
 /** Require allowlisted CHIM main bytes plus the extension-owned privacy hooks. */

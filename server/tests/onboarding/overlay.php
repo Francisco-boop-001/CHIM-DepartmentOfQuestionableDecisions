@@ -402,7 +402,10 @@ function overlay_test_normalize_path(string $path): string
 
 function overlay_test_loader_child(string $fixtureRoot, string $capturedCore, string $tracePath): void
 {
-    overlay_test_expect(hash_file('sha256', $capturedCore) === '1111b724c65b017dbbc7baec6dc32a0cee0277222dc6f3bdb6b7a7414e547552',
+    overlay_test_expect(in_array(hash_file('sha256', $capturedCore), [
+        '1111b724c65b017dbbc7baec6dc32a0cee0277222dc6f3bdb6b7a7414e547552',
+        '1f90f4c7b69c7c9f45ed04567c35db0f24b87f113d939555575389fee86f36aa',
+    ], true),
         'Captured core source differs from the pinned offline CHIM file.');
     $source = @file_get_contents($capturedCore);
     overlay_test_expect(is_string($source), 'Could not read pinned captured core source.');

@@ -4,6 +4,14 @@
 
 An experimental companion mod that puts the World of Drama Llama plugins in their own PRISMA UI window inside Skyrim. It supplies its own SKSE DLL and view. It does not replace `AIAgent.dll` or patch CHIM core.
 
+## Alpha.5
+
+Department now recognizes stock CHIM 3.5.2. The server needs an initialized Playthrough Saves catalog, which can contain zero saves. CHIM 3.5.2 can record nearby NPCs as witnesses to audible dialogue through its own speech tracking.
+
+This release also supports Sealed Fates dev.37. Physical letters wait for Skyrim’s renderer, and the mailbox uses the saved delivery receipt. Declare gifts in the Sealed Fates web composer. Sealed Fates is still being tested.
+
+[Download the full Department MO2 ZIP](https://github.com/Francisco-boop-001/CHIM-DepartmentOfQuestionableDecisions/releases/download/v0.1.0-alpha.5/WorldOfDramaLlama-0.1.0-alpha.5.zip). Exit Skyrim, replace the old Department mod in MO2, and let CHIM sync when you load your game.
+
 ## Alpha.3
 
 A confirmed prewrite PCV refusal after the owner scene expires or changes releases the failed send, retains the draft, and automatically reads the current owner state. Stale manual and Arm/End replies are fenced. Unknown sends stay replay-protected. Sealed Fates is still being tested.

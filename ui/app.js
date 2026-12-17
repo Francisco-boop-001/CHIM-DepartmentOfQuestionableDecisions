@@ -103,6 +103,7 @@
   };
   const RECEIPT_CHECK_REASON_COPY = {
     executor_unavailable: 'CHIM needs fresh game activity to check for a receipt. With Sealed Fates dev.31 or later, leave Skyrim unpaused so normal CHIM polling can update it. Keep CHIM Interaction On where available, then select Check Skyrim receipt again for this same saved letter. Do not send another copy.',
+    not_dispatched: 'Skyrim has yet to queue delivery for this letter. Refresh saved status to check its progress.',
   };
   const NON_RESUMABLE_QUEUED_REASONS = new Set(['companion_owned', 'operator_closed', 'identity_changed', 'integrity_unavailable']);
   const RECEIPT_CHECKABLE_STATES = new Set(['dispatched', 'unknown', 'partial']);
@@ -2246,6 +2247,9 @@
   function operationFor(operationId) {
     return state.mail.operations.find((operation) => operation.operationId === operationId) || null;
   }
+  function unresolvedStateLabel(status) {
+    return status === 'dispatched' ? 'delivery pending' : status;
+  }
   function validPendingOperations(data) {
     const fields = ['operations', 'limited', 'nextCursor'];
     const rowFields = ['operationId', 'recipientLabel', 'state', 'hasTransfer', 'canResume', 'queuedReason', 'operatorClosed'];
@@ -2350,8 +2354,8 @@
       const option = document.createElement('option');
       option.value = operation.operationId;
       option.textContent = operation.recipientLabel
-        ? operation.recipientLabel + ' · ' + operation.state + ' · ' + operation.operationId
-        : operation.operationId + ' · ' + operation.state;
+        ? operation.recipientLabel + ' · ' + unresolvedStateLabel(operation.state) + ' · ' + operation.operationId
+        : operation.operationId + ' · ' + unresolvedStateLabel(operation.state);
       return option;
     });
     if (!options.length) {
@@ -2382,7 +2386,7 @@
       messages.push('An unresolved operation has the same writer, recipient, and normalized body. Reconcile that operation before sending this draft.');
     }
     if (selected && selected.message) messages.push(selected.message);
-    else if (selected) messages.push(`${selected.operationId} remains unresolved (${selected.state}). Reconcile this same operation; absence alone does not prove it was not sent.`);
+    else if (selected) messages.push(`${selected.operationId} remains unresolved (${unresolvedStateLabel(selected.state)}). Reconcile this same operation; absence alone does not prove it was not sent.`);
     if (selected && selected.companionSchedulerOwned === true && selected.queuedReason !== 'companion_owned') {
       messages.push('Sealed Fates handles this letter automatically. Do not send it again; check the same letter for updates.');
     }
@@ -2919,7 +2923,7 @@
       if (isCurrent) {
         state.mail.composeLocked = true;
         const stage = {
-          stored: 'Stored; delivery is not confirmed.', queued: 'Queued; delivery is not confirmed.', dispatched: 'Dispatched; delivery is not confirmed.',
+          stored: 'Stored; delivery is not confirmed.', queued: 'Queued; delivery is not confirmed.', dispatched: 'Delivery pending; receipt is not confirmed.',
           unknown: 'Outcome unknown; do not send again.', partial: 'Partial outcome; do not send again.',
         }[resolvedState] || 'Receipt stage unavailable.';
         setReceiptText(`${stage} Reconcile this operation before retrying.`, ['unknown', 'partial'].includes(resolvedState) ? 'error' : '');
