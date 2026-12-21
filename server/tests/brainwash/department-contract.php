@@ -16,7 +16,47 @@ $pinnedSourceRoot = $ownerSourceRoot;
 
 require_once __DIR__ . '/../../lib/protocol.php';
 require_once __DIR__ . '/../../lib/auth.php';
-require_once __DIR__ . '/../../lib/dispatcher.php';
+// Windows cannot fsync a directory through PHP's fopen. Exercise the real
+// dispatcher and journal in a private copy with only that flush substituted.
+$journalFixtureRoot = null;
+if (PHP_OS_FAMILY === 'Windows') {
+    $journalFixtureRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'qd-brainwash-journal-' . bin2hex(random_bytes(16));
+    if (!mkdir($journalFixtureRoot, 0700)) throw new RuntimeException('Could not create journal fixture.');
+    register_shutdown_function(static function () use ($journalFixtureRoot): void {
+        foreach (['protocol.php', 'auth.php', 'overlay_setup.php', 'dispatcher.php', 'journal.php'] as $name) {
+            @unlink($journalFixtureRoot . DIRECTORY_SEPARATOR . $name);
+        }
+        @rmdir($journalFixtureRoot);
+    });
+    $libRoot = realpath(__DIR__ . '/../../lib');
+    $dispatcherBytes = file_get_contents($libRoot . DIRECTORY_SEPARATOR . 'dispatcher.php');
+    $journalBytes = file_get_contents($libRoot . DIRECTORY_SEPARATOR . 'journal.php');
+    if (!is_string($dispatcherBytes) || !is_string($journalBytes)) throw new RuntimeException('Could not read journal fixture sources.');
+    $anchor = "    \$handle = @fopen(\$realDirectory, 'r');";
+    $replacement = <<<'PHP'
+    if (defined('QD_BRAINWASH_TEST_JOURNAL_ROOT')
+        && ($realDirectory === QD_BRAINWASH_TEST_JOURNAL_ROOT
+            || str_starts_with($realDirectory, QD_BRAINWASH_TEST_JOURNAL_ROOT . DIRECTORY_SEPARATOR))) return;
+    $handle = @fopen($realDirectory, 'r');
+PHP;
+    $journalBytes = str_replace($anchor, $replacement, $journalBytes, $replacements);
+    if ($replacements !== 1) throw new RuntimeException('Unexpected journal flush implementation.');
+    foreach (['protocol.php', 'auth.php', 'overlay_setup.php'] as $name) {
+        $target = $libRoot . DIRECTORY_SEPARATOR . $name;
+        $wrapper = '<?php require_once ' . var_export($target, true) . ';';
+        if (file_put_contents($journalFixtureRoot . DIRECTORY_SEPARATOR . $name, $wrapper) === false) {
+            throw new RuntimeException('Could not write journal fixture dependency.');
+        }
+    }
+    if (file_put_contents($journalFixtureRoot . DIRECTORY_SEPARATOR . 'dispatcher.php', $dispatcherBytes) === false
+        || file_put_contents($journalFixtureRoot . DIRECTORY_SEPARATOR . 'journal.php', $journalBytes) === false) {
+        throw new RuntimeException('Could not write journal fixture sources.');
+    }
+    fwrite(STDERR, "Windows fixture substitutes directory fsync only; durability is unverified.\n");
+    require_once $journalFixtureRoot . DIRECTORY_SEPARATOR . 'dispatcher.php';
+} else {
+    require_once __DIR__ . '/../../lib/dispatcher.php';
+}
 require_once __DIR__ . '/../../runtime.php';
 
 $failures = [];
@@ -80,8 +120,11 @@ $extraUndo->fullRow = true;
 $expect(qd_validate_payload('brainwash.undo', $extraUndo) === 'invalid_request', 'whole-row undo payload refused');
 
 $expect(in_array('brainwash', QD_ALLOWED_SCOPES, true), 'Brainwash scope is a recognized explicit permission');
-$expect(QD_BRAINWASH_EXPECTED_VERSION === '0.1.0-dev.7', 'adapter selects the agreed frozen Brainwash owner version');
-$expect(qd_brainwash_manifest_ready($ownerSourceRoot), 'exact staged Brainwash dev7 source closure matches every adapter pin');
+$expect(QD_BRAINWASH_EXPECTED_VERSION === '0.1.0-dev.8-department.1', 'adapter selects the agreed Department Brainwash owner version');
+$ownerManifest = json_decode((string)file_get_contents($ownerSourceRoot . DIRECTORY_SEPARATOR . 'manifest.json'), true, 8, JSON_THROW_ON_ERROR);
+$ownerVersion = $ownerManifest['version'] ?? null;
+$expect(in_array($ownerVersion, ['0.1.0-dev.7', QD_BRAINWASH_EXPECTED_VERSION], true), 'supplied owner version is supported');
+$expect(qd_brainwash_manifest_ready($ownerSourceRoot), 'exact staged Brainwash source closure matches every adapter pin');
 $expect(qd_has_required_scope(['pcv', 'inspector', 'compose'], 'brainwash') === false, 'legacy scopes do not imply Brainwash write access');
 $expect(qd_has_required_scope(['brainwash'], 'brainwash') === true, 'Brainwash scope grants only explicit access');
 $expect(qd_access_for_scopes(['inspector'])['brainwash'] === false, 'inspector access does not grant Brainwash writes');
@@ -145,7 +188,7 @@ try {
     @rmdir($unpinnedRoot);
 }
 
-$pinnedFiles = QD_BRAINWASH_EXPECTED_SOURCE_HASHES_BY_VERSION[QD_BRAINWASH_EXPECTED_VERSION] ?? null;
+$pinnedFiles = is_string($ownerVersion) ? (QD_BRAINWASH_EXPECTED_SOURCE_HASHES_BY_VERSION[$ownerVersion] ?? null) : null;
 if (!is_array($pinnedFiles) || $pinnedFiles === []) {
     throw new RuntimeException('The frozen Brainwash source pins are unavailable for drift checks.');
 }
@@ -240,9 +283,12 @@ try {
     @rmdir($tempRoot);
 }
 
-$dispatchRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'qd-brainwash-dispatch-' . bin2hex(random_bytes(8));
+$dispatchRoot = $journalFixtureRoot !== null
+    ? $journalFixtureRoot . DIRECTORY_SEPARATOR . 'dispatch'
+    : sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'qd-brainwash-dispatch-' . bin2hex(random_bytes(8));
 $dispatchWebRoot = $dispatchRoot . DIRECTORY_SEPARATOR . 'web';
 if (!mkdir($dispatchWebRoot, 0700, true)) throw new RuntimeException('Could not create the Brainwash dispatch fixture.');
+if ($journalFixtureRoot !== null) define('QD_BRAINWASH_TEST_JOURNAL_ROOT', realpath($dispatchRoot));
 $dispatchSettings = [
     'pairingPath' => $dispatchRoot . DIRECTORY_SEPARATOR . 'pairing.json',
     'statePath' => $dispatchRoot . DIRECTORY_SEPARATOR . 'state.json',

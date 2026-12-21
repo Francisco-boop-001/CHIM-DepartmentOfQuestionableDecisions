@@ -4,6 +4,12 @@
 
 An experimental companion mod that puts the World of Drama Llama plugins in their own PRISMA UI window inside Skyrim. It supplies its own SKSE DLL and view. It does not replace `AIAgent.dll` or patch CHIM core.
 
+## Alpha.6
+
+Department supports stock CHIM 3.5.3 on ordinary Skyrim saves and on active CHIM Playthrough Saves. If you play with the regular Skyrim save system, your current save is ready to use. The included Malpractice component supports the same Department connection.
+
+[Download the Department MO2 ZIP](https://github.com/Francisco-boop-001/CHIM-DepartmentOfQuestionableDecisions/releases/download/v0.1.0-alpha.6/WorldOfDramaLlama-0.1.0-alpha.6.zip). Exit Skyrim, replace the old Department mod, then load your current save and let CHIM sync.
+
 ## Alpha.5
 
 Department now recognizes stock CHIM 3.5.2. The server needs an initialized Playthrough Saves catalog, which can contain zero saves. CHIM 3.5.2 can record nearby NPCs as witnesses to audible dialogue through its own speech tracking.

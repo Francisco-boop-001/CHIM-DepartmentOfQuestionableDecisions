@@ -1,11 +1,11 @@
 {
   "name": "questionable_decisions",
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-alpha.6",
   "schema_version": 2,
   "git_repo": "Francisco-boop-001/CHIM-DepartmentOfQuestionableDecisions",
   "description": "ALPHA: Department server component. Sealed Fates is still being tested.",
   "status": "development_candidate",
   "config_url": "../ext/questionable_decisions/index.php",
-  "mod_download_url": "https://github.com/Francisco-boop-001/CHIM-DepartmentOfQuestionableDecisions/releases/download/v0.1.0-alpha.5/WorldOfDramaLlama-0.1.0-alpha.5.zip",
-  "server_compatibility_reference": "5643dcc7cd1517ddb22e4fd5b77cde2998392551"
+  "mod_download_url": "https://github.com/Francisco-boop-001/CHIM-DepartmentOfQuestionableDecisions/releases/download/v0.1.0-alpha.6/WorldOfDramaLlama-0.1.0-alpha.6.zip",
+  "server_compatibility_reference": "72cca4b064600c05a68c92bd42ec7e595ac7c303"
 }

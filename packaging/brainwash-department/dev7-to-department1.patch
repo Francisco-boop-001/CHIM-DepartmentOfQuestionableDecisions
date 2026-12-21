@@ -1,0 +1,67 @@
+--- a/server/runtime.php
++++ b/server/runtime.php
+@@ -35,7 +35,10 @@
+     $root = brainwash_engine_root();
+     if ($root === null || !is_file(__DIR__ . '/lib/service.php')) return false;
+     foreach (BRAINWASH_CORE_SOURCE_PINS as $relative => $hash) {
+-        if (!brainwash_source_matches($root . '/' . $relative, $hash)) return false;
++        $path = $root . '/' . $relative;
++        if (!brainwash_source_matches($path, $hash)
++            && !($relative === 'lib/playthrough_preferences.php'
++                && brainwash_source_matches($path, 'cce9b9b61f16d791b1c1f661e97b3e16bc4aa704113cccb80ed6ee04a90c5a3c'))) return false;
+     }
+     return function_exists('pg_connect') && function_exists('pg_query_params');
+ }
+@@ -58,14 +61,15 @@
+             if ($connection === false) throw new RuntimeException('The active profile connection is unavailable.');
+             try {
+                 if (@pg_query($connection, 'SET search_path TO public') === false) throw new RuntimeException('The active profile schema is unavailable.');
+-                $initial = brainwash_profile_scope($connection, $root);
++                $unprofiledScopeProvider = is_callable($context['unprofiledScopeProvider'] ?? null) ? $context['unprofiledScopeProvider'] : null;
++                $initial = brainwash_profile_scope($connection, $root, $unprofiledScopeProvider);
+                 if (!hash_equals($generation, $initial['generation'])) throw new RuntimeException('The active restore generation changed.');
+-                $scopeProvider = static function () use ($connection, $root): string {
+-                    $state = brainwash_profile_scope($connection, $root);
++                $scopeProvider = static function () use ($connection, $root, $unprofiledScopeProvider): string {
++                    $state = brainwash_profile_scope($connection, $root, $unprofiledScopeProvider);
+                     return hash('sha256', "brainwash-scope-v1\0" . $state['base'] . "\0" . $state['generation']);
+                 };
+-                $baseScopeProvider = static function () use ($connection, $root): string {
+-                    return brainwash_profile_scope($connection, $root)['base'];
++                $baseScopeProvider = static function () use ($connection, $root, $unprofiledScopeProvider): string {
++                    return brainwash_profile_scope($connection, $root, $unprofiledScopeProvider)['base'];
+                 };
+                 $generator = static fn(array $input): string => brainwash_profile_tasks_generate($input, $connection, $root);
+                 $historyReader=static fn(string $name,int $limit,int $actorId): array=>brainwash_read_authoring_history($connection,$root,$name,$limit,$actorId);
+@@ -143,10 +147,20 @@
+     return trim($raw);
+ }
+ 
+-function brainwash_profile_scope(mixed $connection, string $coreRoot): array
++function brainwash_profile_scope(mixed $connection, string $coreRoot, ?callable $unprofiledScopeProvider = null): array
+ {
+     if (!function_exists('pth_state') || !function_exists('ptp_product')) throw new RuntimeException('Pinned profile state helpers are unavailable.');
+     $home = pth_state($connection);
++    if (($home['available'] ?? null) === false && $unprofiledScopeProvider !== null) {
++        // A trusted host may verify a genuinely unconfigured installation.
++        $identity = $unprofiledScopeProvider($connection);
++        $base = hash('sha256', "qd-department-unprofiled-v1\0public");
++        if (!is_array($identity) || ($identity['profileId'] ?? null) !== 'unprofiled'
++            || ($identity['schemaName'] ?? null) !== 'public' || !array_key_exists('characterId', $identity)
++            || $identity['characterId'] !== null || !is_string($identity['scopeKey'] ?? null)
++            || !hash_equals($base, $identity['scopeKey'])) throw new BrainwashFault('unavailable');
++        return ['base' => $base, 'generation' => brainwash_read_generation($coreRoot . '/log/playthrough_runtime/generation')];
++    }
+     $activeId = filter_var($home['active_id'] ?? null, FILTER_VALIDATE_INT);
+     if (($home['available'] ?? null) !== true || !is_int($activeId)) throw new BrainwashFault('unavailable');
+     if ($activeId === 0) {
+--- a/server/manifest.json
++++ b/server/manifest.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "brainwash",
+-  "version": "0.1.0-dev.7",
++  "version": "0.1.0-dev.8-department.1",
+   "schema_version": 2,
+   "description": "Malpractice Makes Perfect — Unlicensed character development. Reviewed NPC profile drafts, selected apply, and narrow undo.",
+   "config_url": "../ext/brainwash/index.php"

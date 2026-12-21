@@ -62,6 +62,20 @@ function pg_query($connection, string $query): QDProfileReadTestResult|false
         $connection->transactionSettings = [$connection->lockTimeoutMs, $connection->statementTimeoutMs];
         return new QDProfileReadTestResult([]);
     }
+    if (str_contains($query, 'TO_REGCLASS(') && str_contains($query, 'AS PROFILES_KIND')) {
+        if ($connection->lockTimeoutMs < 1 || $connection->lockTimeoutMs > 2000
+            || $connection->statementTimeoutMs < 1 || $connection->statementTimeoutMs > 3000) {
+            throw new RuntimeException('catalog read started before its timeout guard');
+        }
+        $connection->events[] = 'read_profile_catalog';
+        return new QDProfileReadTestResult([[
+            'profiles' => 't', 'settings' => 't', 'blobs' => 'f',
+            'profiles_kind' => 'r', 'settings_kind' => 'r', 'blobs_kind' => null,
+        ]]);
+    }
+    if (str_contains($query, 'FROM CHIM_META.SETTINGS')) {
+        return new QDProfileReadTestResult([]);
+    }
     if (preg_match('/\ASET LOCAL (LOCK_TIMEOUT|STATEMENT_TIMEOUT) = \'([0-9]+)MS\'\z/', $query, $matches) === 1) {
         if ($connection->status !== PGSQL_TRANSACTION_INTRANS) {
             return false;
@@ -496,7 +510,7 @@ function qd_profile_read_test_pcv_owner_lifecycle(
     $guardIndex = array_search('pas_guard', $connection->events, true);
     $readIndex = null;
     foreach ($connection->events as $index => $event) {
-        if ($event === $readEvent || (is_string($event) && str_contains($event, 'to_regclass('))) {
+        if ($event === $readEvent || $event === 'read_profile_catalog') {
             $readIndex = $index;
             break;
         }
@@ -669,7 +683,7 @@ function qd_profile_read_test_pcv_adapter_first_read(): void
     $end = is_int($start) ? strpos($source, 'function qd_pcv_read_catalog_rows(', $start) : false;
     $body = is_int($start) && is_int($end) ? substr($source, $start, $end - $start) : false;
     $bounds = is_string($body) ? strpos($body, 'qd_runtime_apply_profile_read_bounds($connection);') : false;
-    $firstRead = is_string($body) ? strpos($body, '$homeState = pth_state($connection);') : false;
+    $firstRead = is_string($body) ? strpos($body, '$homeState = qd_runtime_home_state($connection);') : false;
     $sharedRead = is_string($body) ? strpos($body, '$active = qd_runtime_active_playthrough($connection);') : false;
     $catalogRead = is_string($body) ? strpos($body, 'qd_pcv_read_catalog_rows($connection)') : false;
     qd_profile_read_expect(is_int($bounds) && is_int($firstRead) && is_int($sharedRead)

@@ -786,7 +786,7 @@ function qd_pcv_current_identity_and_catalog(bool $includeCatalog): array
         }
         try {
             qd_runtime_apply_profile_read_bounds($connection);
-            $homeState = pth_state($connection);
+            $homeState = qd_runtime_home_state($connection);
             $active = qd_runtime_active_playthrough($connection);
             $isUnprofiled = ($active['profileId'] ?? null) === 'unprofiled';
             $corePlayerName = $isUnprofiled ? pcv_core_player_name($connection) : null;

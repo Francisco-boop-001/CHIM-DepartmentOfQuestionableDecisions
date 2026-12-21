@@ -1,0 +1,96 @@
+{
+  "baseVersion": "0.1.0-dev.7",
+  "version": "0.1.0-dev.8-department.1",
+  "base": {
+    "api.php": {
+      "lf": "d8656a642597ee7941eabd6b17597944741e963a4a16d66d2c12b75d066d8246",
+      "windowsCrlf": "666b049717f5ff9a8983fdb7a2dc23b67493d33078602463d02c777e271069b7"
+    },
+    "assets/editor.css": {
+      "lf": "5c52ec2e17a4dc72bb3d7029d6a23d3d9bd55f8039ef12d82cf7524ca3d8a954",
+      "windowsCrlf": "6b5357d4568682c3de100125d9fb36f702202ee9e9b71c80e3f5619350edb097"
+    },
+    "assets/editor.js": {
+      "lf": "3472f1f3378fb8e16af1050f5dd012afe14a113dd93248e56fff458cc077960f",
+      "windowsCrlf": "0e29b4d700a212f22cf7a65641d60ddc91ba6239e156576ebace76b5b089e8f0"
+    },
+    "assets/web.js": {
+      "lf": "e7cd45f6664a7ba0ec92a3dd7d65917fadc7f672689d7b847e303b1ca92288dc",
+      "windowsCrlf": "12eab2fe1c7cc75d30cc34b180a40c51facf10bdda4d2db3edc974d19f567e46"
+    },
+    "context_pre.php": {
+      "lf": "67f73134e4818ca513b1269ee1b2365f7696f737793ff6d48ee57b4cebd9120a",
+      "windowsCrlf": "2604c771b6c57c0020495f68ed15606a3469b9dedc853f8ebaf163f6d5e75d5f"
+    },
+    "index.php": {
+      "lf": "afdabe1ff5119c16c021e11f4d9157c8601db4bf1672d2fa4508c49aa791decd",
+      "windowsCrlf": "54ae8db99e5ef24ea38b9ef9752720fab422c34c073cfed115715e7c4324c94d"
+    },
+    "lib/authoring.php": {
+      "lf": "a01a1954053e20503b553c284e0654a2f110329dfaa4d188474e8eb1eebb5bb5",
+      "windowsCrlf": "c5281752fe4d0e7b125f468b82da4252ae569647247e6f8047b0fad8932c8ae6"
+    },
+    "lib/service.php": {
+      "lf": "fda5dbc9b7695a195c63816d9c9535e88480f41920841979ab41172a4db9818a",
+      "windowsCrlf": "2dbfbbf3ef11744afacef68894f5a239bd94fa940fa408de44bcd2a11357d123"
+    },
+    "lib/web.php": {
+      "lf": "c287d08cdcf67ed79a81e1395305f9def6fe4adff12014fd23332a57631037c3",
+      "windowsCrlf": "b5b904f8a1a0334f06f6dd4e69bcb48ef0e4137e3f7aa4c75cf45c0214258686"
+    },
+    "manifest.json": {
+      "lf": "eada20ca045bf0efc30fbe3bbd36b2749ac0bd0b464481119084881e9f00380b",
+      "windowsCrlf": "88d3755d1ead8bd453952eab64f50b966097b53c5f09159646108f113b8ebdb6"
+    },
+    "runtime.php": {
+      "lf": "ec0fc904811b35dfc13f8b1b6bc1dcca7a5072d21f1f982f9d3b605d66451c3f",
+      "windowsCrlf": "926f8a5ffc368876b77b9c5159147ca4192672431d0bb6893a134f79587acb69"
+    }
+  },
+  "candidate": {
+    "api.php": {
+      "lf": "d8656a642597ee7941eabd6b17597944741e963a4a16d66d2c12b75d066d8246",
+      "windowsCrlf": "666b049717f5ff9a8983fdb7a2dc23b67493d33078602463d02c777e271069b7"
+    },
+    "assets/editor.css": {
+      "lf": "5c52ec2e17a4dc72bb3d7029d6a23d3d9bd55f8039ef12d82cf7524ca3d8a954",
+      "windowsCrlf": "6b5357d4568682c3de100125d9fb36f702202ee9e9b71c80e3f5619350edb097"
+    },
+    "assets/editor.js": {
+      "lf": "3472f1f3378fb8e16af1050f5dd012afe14a113dd93248e56fff458cc077960f",
+      "windowsCrlf": "0e29b4d700a212f22cf7a65641d60ddc91ba6239e156576ebace76b5b089e8f0"
+    },
+    "assets/web.js": {
+      "lf": "e7cd45f6664a7ba0ec92a3dd7d65917fadc7f672689d7b847e303b1ca92288dc",
+      "windowsCrlf": "12eab2fe1c7cc75d30cc34b180a40c51facf10bdda4d2db3edc974d19f567e46"
+    },
+    "context_pre.php": {
+      "lf": "67f73134e4818ca513b1269ee1b2365f7696f737793ff6d48ee57b4cebd9120a",
+      "windowsCrlf": "2604c771b6c57c0020495f68ed15606a3469b9dedc853f8ebaf163f6d5e75d5f"
+    },
+    "index.php": {
+      "lf": "afdabe1ff5119c16c021e11f4d9157c8601db4bf1672d2fa4508c49aa791decd",
+      "windowsCrlf": "54ae8db99e5ef24ea38b9ef9752720fab422c34c073cfed115715e7c4324c94d"
+    },
+    "lib/authoring.php": {
+      "lf": "a01a1954053e20503b553c284e0654a2f110329dfaa4d188474e8eb1eebb5bb5",
+      "windowsCrlf": "c5281752fe4d0e7b125f468b82da4252ae569647247e6f8047b0fad8932c8ae6"
+    },
+    "lib/service.php": {
+      "lf": "fda5dbc9b7695a195c63816d9c9535e88480f41920841979ab41172a4db9818a",
+      "windowsCrlf": "2dbfbbf3ef11744afacef68894f5a239bd94fa940fa408de44bcd2a11357d123"
+    },
+    "lib/web.php": {
+      "lf": "c287d08cdcf67ed79a81e1395305f9def6fe4adff12014fd23332a57631037c3",
+      "windowsCrlf": "b5b904f8a1a0334f06f6dd4e69bcb48ef0e4137e3f7aa4c75cf45c0214258686"
+    },
+    "manifest.json": {
+      "lf": "43588df89fe578dc340308933f5d8e31342f20ea9515b382c6db57f787ea451f",
+      "windowsCrlf": "4c909e0652cbfcbf29f052dd115b58e7f06acf9d32016690a308f3f908c838ba"
+    },
+    "runtime.php": {
+      "lf": "423fbcbbd6ccb1ed1d453d73342f1f70d136e69560f5f7c13ed7c55db906ee70",
+      "windowsCrlf": "2b6bb0620ad0a420ce1b1271da1ec0d58a27af7a16bce3c8e90c464b5486a4c7"
+    }
+  }
+}

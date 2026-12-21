@@ -1,3 +1,19 @@
+## Department alpha.6 for CHIM 3.5.3
+
+- [x] Isolate the verified public Alpha.5 base.
+- [x] Review stock 3.5.3 scope, recovery, and plugin contracts with Astra.
+- [x] Admit exact stock 3.5.3 and support ordinary CHIM without a Playthrough Save.
+- [x] Run current owner operations and bootstrap in disposable TEST. Verify pending and managed save isolation.
+- [x] Review the final code and verify the candidate packages and their Skyrim DLL.
+
+Use stock CHIM files and owner releases. TEST uses disposable databases and synthetic actors.
+
+### Review
+
+GPT-6-LUNA implemented the exact 3.5.3 server admission and the scoped path for ordinary Skyrim saves. The separately versioned Malpractice component uses the same verified scope in Department and retains exact stock 3.5.2 admission. Astra rechecked the corrections for catalog relation types, waiting managed sessions, dual stock pins, and owner package reproducibility.
+
+The exact packaged server authenticated all five integrations with both absent metadata and a stock settings-only catalog. Actual TEST operations covered PCV arm, send, and replay refusal, Mind Poisoning relationship evidence, Sworn & Scorned grievance history, Sealed Fates read and saved queue, and Malpractice manual apply and undo. Managed and partial-catalog refusals and the existing DLL handshake passed. The PCV lifecycle fixture models Windows-only file semantics in its scratch stage. Skyrim playback and in-game letter delivery remain unverified.
+
 ## Department alpha.5 for CHIM 3.5.2
 
 - [x] Confirm the public alpha.3 base and isolate a new worktree.

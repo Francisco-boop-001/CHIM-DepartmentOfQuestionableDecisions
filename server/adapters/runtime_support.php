@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-const QD_RUNTIME_EXPECTED_PLAYTHROUGH_PREFERENCES_SHA256 = 'fc9562fad12b867a5593d06bc0b0b8167120b0270088c343ae3db074e4b3f475';
-const QD_RUNTIME_EXPECTED_PLAYTHROUGH_PREFERENCES_WINDOWS_CRLF_SHA256 = '02ec005e7109af689056783bf54d9b3080fcfa16194c5dfda0526c5add4eaf41';
+const QD_RUNTIME_EXPECTED_PLAYTHROUGH_PREFERENCES_SHA256 = 'cce9b9b61f16d791b1c1f661e97b3e16bc4aa704113cccb80ed6ee04a90c5a3c';
+const QD_RUNTIME_EXPECTED_PLAYTHROUGH_PREFERENCES_WINDOWS_CRLF_SHA256 = 'a31e349d385ea297849f66ae4d02277cfa3731399d84cc405cffa5f188fb4e64';
 const QD_RUNTIME_EXPECTED_PLAYTHROUGH_HOME_SHA256 = 'e28ced10ee4410f0926f9366fca7bb80199b2f423c80afb1c960d074564b88b6';
 const QD_RUNTIME_EXPECTED_PLAYTHROUGH_HOME_WINDOWS_CRLF_SHA256 = 'ac55d75bea4ab30828390cba4bfc50ecb3db91e43c72080705c00abbac1ef18b';
 const QD_RUNTIME_EXPECTED_PLAYTHROUGH_RUNTIME_SHA256 = 'd480af9d658c8e754b78d1e4ca6056544d21942facbafd94b23ab1da4cb1cd9c';
@@ -407,7 +407,10 @@ function qd_runtime_load_core_readers(): void
         $home => [QD_RUNTIME_EXPECTED_PLAYTHROUGH_HOME_SHA256, QD_RUNTIME_EXPECTED_PLAYTHROUGH_HOME_WINDOWS_CRLF_SHA256],
         $runtime => [QD_RUNTIME_EXPECTED_PLAYTHROUGH_RUNTIME_SHA256, QD_RUNTIME_EXPECTED_PLAYTHROUGH_RUNTIME_WINDOWS_CRLF_SHA256],
     ] as $path => $expectedHashes) {
-        if (!qd_runtime_source_matches_pins($path, $expectedHashes[0], $expectedHashes[1])) {
+        if (!qd_runtime_source_matches_pins($path, $expectedHashes[0], $expectedHashes[1])
+            && !($path === $preferences && qd_runtime_source_matches_pins($path,
+                'fc9562fad12b867a5593d06bc0b0b8167120b0270088c343ae3db074e4b3f475',
+                '02ec005e7109af689056783bf54d9b3080fcfa16194c5dfda0526c5add4eaf41'))) {
             throw new RuntimeException('The pinned CHIM playthrough reader is unavailable.');
         }
     }
@@ -525,6 +528,90 @@ function qd_runtime_apply_profile_read_bounds(mixed $connection): void
     }
 }
 
+/** Read the catalog and switch controls in the caller's bounded transaction. */
+function qd_runtime_home_state(mixed $connection): array
+{
+    $result = @pg_query($connection, "SELECT to_regclass('chim_meta.playthrough_profiles') IS NOT NULL AS profiles,
+        to_regclass('chim_meta.settings') IS NOT NULL AS settings,
+        to_regclass('chim_meta.playthrough_blobs') IS NOT NULL AS blobs,
+        (SELECT relkind::text FROM pg_catalog.pg_class WHERE oid = to_regclass('chim_meta.playthrough_profiles')) AS profiles_kind,
+        (SELECT relkind::text FROM pg_catalog.pg_class WHERE oid = to_regclass('chim_meta.settings')) AS settings_kind,
+        (SELECT relkind::text FROM pg_catalog.pg_class WHERE oid = to_regclass('chim_meta.playthrough_blobs')) AS blobs_kind");
+    if ($result === false || pg_num_rows($result) !== 1) {
+        throw new RuntimeException('The configured CHIM profile catalog is unavailable.');
+    }
+    try {
+        $tables = pg_fetch_assoc($result);
+    } finally {
+        @pg_free_result($result);
+    }
+    if (!is_array($tables) || !in_array($tables['profiles'] ?? null, ['t', 'f'], true)
+        || !in_array($tables['settings'] ?? null, ['t', 'f'], true)
+        || !in_array($tables['blobs'] ?? null, ['t', 'f'], true)
+        || ($tables['profiles'] === 't' && ($tables['profiles_kind'] ?? null) !== 'r')
+        || ($tables['settings'] === 't' && ($tables['settings_kind'] ?? null) !== 'r')
+        || ($tables['blobs'] === 't' && ($tables['blobs_kind'] ?? null) !== 'r')
+        || ($tables['profiles'] === 'f' && $tables['blobs'] === 't')
+        || ($tables['profiles'] === 't' && $tables['settings'] !== 't')) {
+        throw new RuntimeException('The configured CHIM profile catalog is incomplete.');
+    }
+    $settings = [];
+    if ($tables['settings'] === 't') {
+        $result = @pg_query($connection, "SELECT key, value FROM chim_meta.settings
+            WHERE key IN ('PLAYTHROUGH_AUTO_SWITCH', 'PLAYTHROUGH_SESSION', 'PLAYTHROUGH_CHARACTER_LINKS',
+                'PLAYTHROUGH_PROVISIONAL_NAMES', 'PLAYTHROUGH_RETIRED_CLIENTS', 'PLAYTHROUGH_HOME_REVISION')");
+        if ($result === false) {
+            throw new RuntimeException('The CHIM switch settings are unavailable.');
+        }
+        try {
+            while ($row = pg_fetch_assoc($result)) {
+                if (array_key_exists($row['key'], $settings) || !is_string($row['value'] ?? null)) {
+                    throw new RuntimeException('The CHIM switch settings are invalid.');
+                }
+                $settings[$row['key']] = json_decode($row['value'], true, 32, JSON_THROW_ON_ERROR);
+            }
+        } finally {
+            @pg_free_result($result);
+        }
+    }
+    $auto = array_key_exists('PLAYTHROUGH_AUTO_SWITCH', $settings) ? $settings['PLAYTHROUGH_AUTO_SWITCH'] : false;
+    $session = array_key_exists('PLAYTHROUGH_SESSION', $settings) ? $settings['PLAYTHROUGH_SESSION'] : [];
+    if (!is_bool($auto) || !is_array($session)
+        || ($session !== [] && !in_array($session['status'] ?? null, ['ready', 'waiting'], true))) {
+        throw new RuntimeException('The CHIM profile switch is not settled.');
+    }
+    if ($tables['profiles'] === 't') {
+        $state = pth_state($connection);
+        if (($state['available'] ?? null) !== true || ($state['auto_switch_pending'] ?? null) !== false
+            || ($auto && (($state['active_id'] ?? 0) < 1 || ($session['status'] ?? null) !== 'ready'))) {
+            throw new RuntimeException('The CHIM profile switch is not settled.');
+        }
+    } else {
+        if ($auto || array_filter($settings, static fn($value, $key): bool =>
+            $key !== 'PLAYTHROUGH_AUTO_SWITCH' && $value !== [], ARRAY_FILTER_USE_BOTH) !== []) {
+            throw new RuntimeException('The CHIM profile catalog is incomplete.');
+        }
+        $state = ['available' => true, 'active_id' => 0, 'auto_switch' => false,
+            'auto_switch_pending' => false, 'playthroughs' => []];
+    }
+    if ($tables['profiles'] === 'f') {
+        $result = @pg_query($connection, "SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^chim_profile_') AS schemas,
+            EXISTS (SELECT 1 FROM public.core_player WHERE id = 'playthrough_id' AND COALESCE(value, '') <> '') AS identity");
+        if ($result === false || pg_num_rows($result) !== 1) {
+            throw new RuntimeException('The unprofiled CHIM identity is unavailable.');
+        }
+        try {
+            $row = pg_fetch_assoc($result);
+            if (!is_array($row) || ($row['schemas'] ?? null) !== 'f' || ($row['identity'] ?? null) !== 'f'
+                || $auto || $session !== []) {
+                throw new RuntimeException('The unprofiled CHIM identity is ambiguous.');
+            }
+        } finally {
+            @pg_free_result($result);
+        }
+    }
+    return $state;
+}
 /** Read only the current authoritative profile identity through pinned pth_state(). */
 function qd_runtime_active_playthrough(mixed $connection): array
 {
@@ -553,7 +640,7 @@ function qd_runtime_active_playthrough(mixed $connection): array
     }
     try {
         qd_runtime_apply_profile_read_bounds($connection);
-        $homeState = pth_state($connection);
+        $homeState = qd_runtime_home_state($connection);
         if (($homeState['available'] ?? null) !== true || !is_array($homeState['playthroughs'] ?? null)) {
             throw new RuntimeException('The active CHIM profile is unavailable.');
         }
