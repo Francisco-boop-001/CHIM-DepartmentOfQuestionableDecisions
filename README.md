@@ -4,6 +4,14 @@
 
 An experimental companion mod that puts the World of Drama Llama plugins in their own PRISMA UI window inside Skyrim. It supplies its own SKSE DLL and view. It does not replace `AIAgent.dll` or patch CHIM core.
 
+## Alpha.7
+
+Private Conversation supports stock CHIM 3.5.3 and the reviewed idle-chatter actor-selection patch. The check now tolerates ordinary PHP comments and formatting on these versions. Other executable changes to CHIM's entry file still require a compatibility review.
+
+You can keep playing your current Skyrim save without enabling Playthrough Saves. Sealed Fates is still being tested.
+
+[Download the Department MO2 ZIP](https://github.com/Francisco-boop-001/CHIM-DepartmentOfQuestionableDecisions/releases/download/v0.1.0-alpha.7/WorldOfDramaLlama-0.1.0-alpha.7.zip). Exit Skyrim, replace the old Department mod in MO2, then load your current save and let CHIM sync.
+
 ## Alpha.6
 
 Department supports stock CHIM 3.5.3 on ordinary Skyrim saves and on active CHIM Playthrough Saves. If you play with the regular Skyrim save system, your current save is ready to use. The included Malpractice component supports the same Department connection.

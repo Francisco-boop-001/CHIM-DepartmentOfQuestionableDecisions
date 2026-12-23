@@ -59,3 +59,4 @@ Preserve UTF-8 and existing per-file line endings during documentation edits. Sc
 - For native send recovery, cover each proven pre-write refusal at its exact HTTP/code/operation boundary, including expired or replaced scene IDs. Preserve operation freshness, origin and scope fences; unknown status and missing records never prove unsent. When clearing a stale-scene refusal, suppress older in-flight owner reads until a fresh snapshot replaces them.
 
 - Initialize added per-view state fields in both initial state and view-replacement state. Recovery tests must show that fresh Off and Active snapshots can be accepted, as well as proving that stale snapshots stay blocked.
+- Compare a failing host file to the reviewed stock revision before changing a compatibility pin. Verify the exact local patch separately from source-only formatting and preserve guards on unreviewed code.

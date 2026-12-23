@@ -397,7 +397,39 @@ function qd_pcv_companion_operation_status(stdClass $payload, array $context, bo
     }
 }
 
-/** Accept pinned upstream LF/CRLF bytes or the exact reviewed Department capture. */
+/** Fingerprint executable PHP while retaining literal bytes, docblocks and token boundaries. */
+function qd_pcv_main_token_fingerprint(string $source): ?string
+{
+    if (!function_exists('token_get_all') || strlen($source) > 1048576) {
+        return null;
+    }
+    try {
+        $tokens = token_get_all($source, TOKEN_PARSE);
+        $hash = hash_init('sha256');
+        foreach ($tokens as $token) {
+            if (is_array($token)) {
+                [$id, $payload] = $token;
+                if ($id === T_WHITESPACE || $id === T_COMMENT) {
+                    continue;
+                }
+                $type = token_name($id);
+                if ($id === T_OPEN_TAG) {
+                    // The separator after the PHP opening tag is syntax whitespace.
+                    $payload = rtrim($payload, " \t\r\n") . ' ';
+                }
+            } else {
+                $type = 'character';
+                $payload = $token;
+            }
+            hash_update($hash, pack('N', strlen($type)) . $type . pack('N', strlen($payload)) . $payload);
+        }
+        return hash_final($hash);
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/** Accept only reviewed source bytes or their closed executable-token fingerprints. */
 function qd_pcv_stock_main_matches_pin(string $mainPath): bool
 {
     $rawHash = @hash_file('sha256', $mainPath);
@@ -405,25 +437,32 @@ function qd_pcv_stock_main_matches_pin(string $mainPath): bool
         return false;
     }
     $rawHash = strtolower($rawHash);
-    if (hash_equals(QD_PCV_EXPECTED_CORE_MAIN_SHA256, $rawHash) || hash_equals(QD_PCV_CORE_MAIN_352_SHA256, $rawHash)) {
+    if (in_array($rawHash, [
+        QD_PCV_EXPECTED_CORE_MAIN_SHA256,
+        QD_PCV_CORE_MAIN_352_SHA256,
+        QD_PCV_EXPECTED_CORE_MAIN_DEPARTMENT_CAPTURE_SHA256,
+        QD_PCV_CORE_MAIN_352_WINDOWS_CRLF_SHA256,
+        QD_PCV_EXPECTED_CORE_MAIN_WINDOWS_CRLF_SHA256,
+        '75647e6132b17b24171fb0f9000fcbd6c99867033d5a6d5d46d162d7374f0030',
+        '4757420db95607067c5eddac573a004e8c30fe496ce38cd736e6f9c3f70a876a',
+    ], true)) {
         return true;
     }
-    if (hash_equals(QD_PCV_EXPECTED_CORE_MAIN_DEPARTMENT_CAPTURE_SHA256, $rawHash)) {
-        return true;
-    }
-    $expectedLf = hash_equals(QD_PCV_EXPECTED_CORE_MAIN_WINDOWS_CRLF_SHA256, $rawHash)
-        ? QD_PCV_EXPECTED_CORE_MAIN_SHA256
-        : (hash_equals(QD_PCV_CORE_MAIN_352_WINDOWS_CRLF_SHA256, $rawHash) ? QD_PCV_CORE_MAIN_352_SHA256 : null);
-    if ($expectedLf === null) {
+
+    // Bound the fallback before tokenization. Preserve bytes inside all retained tokens.
+    $source = @file_get_contents($mainPath, false, null, 0, 1048577);
+    if (!is_string($source) || strlen($source) > 1048576) {
         return false;
     }
-    $source = @file_get_contents($mainPath);
-    if (!is_string($source)) {
-        return false;
-    }
-    $lf = str_replace("\r\n", "\n", $source);
-    return !str_contains($lf, "\r")
-        && hash_equals($expectedLf, hash('sha256', $lf));
+    $fingerprint = qd_pcv_main_token_fingerprint($source);
+    return is_string($fingerprint) && in_array($fingerprint, [
+        // Reviewed stock 3.5.2/3.5.3, LF and CRLF.
+        '1d6775c004763269f7b15a793ce64a9a3a3299ac58adf90af898daaa10a03243',
+        'ce7ef88bd5a7c79be32e9ac36e6792c31e05651b844a9b6b8fb272589c1d8444',
+        // Reviewed idle-routing patch, LF and CRLF.
+        '7e4fe3a68c384f1c33be89931ee3ced421418a6b1cb33a27b3bb7402245b404e',
+        '809a89edb21957260d9d0195add5aab15008170882dddbfa99fb5d72f58d5ade',
+    ], true);
 }
 
 /** Require allowlisted CHIM main bytes plus the extension-owned privacy hooks. */

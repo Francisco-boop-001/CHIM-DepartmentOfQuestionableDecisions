@@ -1,3 +1,17 @@
+## Department alpha.7 for patched CHIM 3.5.3
+
+- [x] Start from the published Alpha.6 commit in a dedicated worktree.
+- [x] Reproduce the refusal with the exact patch in disposable TEST and review the admission design.
+- [x] Accept the reviewed patch and benign source formatting. Keep the existing owner checks and reject other code changes.
+- [x] Verify all five integrations without Playthrough Saves using the packaged server. Check that the Skyrim DLL is byte-identical.
+- [x] Independently review the implementation, package and CHIM discovery and sync behavior.
+
+### Review
+
+The test reconstructed the patched CHIM entry file with SHA-256 75647e61…f0030 from stock 3.5.3. The source guard retains the existing exact pins and adds closed PHP token fingerprints for stock 3.5.2/3.5.3 and the reviewed idle-routing patch. Reformatting those sources can change the line numbers in CHIM diagnostic logs.
+
+The exact package enabled all five tabs both without CHIM metadata and with a settings-only catalog. Disposable PostgreSQL exercised PCV arm and single consumption, Mind Poisoning relationship history, the Sworn & Scorned ledger, Sealed Fates queue and mailbox reads, and Malpractice manual draft, apply and undo. The unchanged DLL accepted the actual preauthorization and authenticated bootstrap responses in its standalone validator. Windows filesystem substitutions were limited to the disposable operation fixture. Skyrim playback and physical letter delivery remain unverified.
+
 ## Department alpha.6 for CHIM 3.5.3
 
 - [x] Isolate the verified public Alpha.5 base.
