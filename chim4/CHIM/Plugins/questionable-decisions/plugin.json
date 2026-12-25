@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dwemer-Dynamics/CHIM/dev/client/docs/plugins/plugin.schema.json",
+  "id": "questionable-decisions",
+  "name": "The Department of Questionable Decisions",
+  "version": "0.1.0-alpha.7",
+  "description": "ALPHA port of World of Drama Llama: The Department of Questionable Decisions. One window in game and one page in the browser that gather Private Conversation, Mind Poisoning, Sworn & Scorned and Sealed Fates into tabs, through their own CHIM routes and services.",
+  "authors": [{"name": "Francisco", "url": "https://github.com/Francisco-boop-001"}],
+  "homepage": "https://github.com/Francisco-boop-001/CHIM-DepartmentOfQuestionableDecisions",
+
+  "api": "^1.0",
+  "suggests": {
+    "chim-private-conversation": "^0.1",
+    "mind-poisoning": "^0.1",
+    "sworn-and-scorned": "^0.1",
+    "chim-sealed-fates": "^0.1.0-dev"
+  },
+
+  "entry": "QuestionableDecisions\\QuestionableDecisionsPlugin",
+  "autoload": {"psr-4": {"QuestionableDecisions\\": "src/"}},
+
+  "page": {"title": "Department of Questionable Decisions", "url": "web/index.php", "icon": "🦙"},
+  "ingame_page": "ingame/index.html"
+}

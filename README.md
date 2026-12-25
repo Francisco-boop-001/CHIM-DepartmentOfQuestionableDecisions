@@ -4,6 +4,10 @@
 
 An experimental companion mod that puts the World of Drama Llama plugins in their own PRISMA UI window inside Skyrim. It supplies its own SKSE DLL and view. It does not replace `AIAgent.dll` or patch CHIM core.
 
+## For CHIM (4.0.0 Beta)
+
+The `chim4/` folder is the Department for the new CHIM: one in-game window (CHIM menu > Plugins) and one Server Plugins page with a tab per World of Drama Llama plugin, read through their CHIM routes and services. It needs no DLL, own in-game view, pairing or patched owner files. [What it does and what is not ported yet](chim4/CHIM/Plugins/questionable-decisions/README.md). Install it from the `chim4/` folder: the release ZIPs below are the CHIM (Legacy) Department, and there is no CHIM release ZIP yet.
+
 ## Alpha.7
 
 Private Conversation supports stock CHIM 3.5.3 and the reviewed idle-chatter actor-selection patch. The check now tolerates ordinary PHP comments and formatting on these versions. Other executable changes to CHIM's entry file still require a compatibility review.
