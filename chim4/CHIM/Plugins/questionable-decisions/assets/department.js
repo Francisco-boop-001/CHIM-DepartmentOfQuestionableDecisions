@@ -182,9 +182,12 @@
                 var find = el('button', 'Search', {type: 'button'});
                 var list = el('select', null, {'class': 'qd-pick'});
                 var hint = note('', 'muted');
+                var searches = 0;
                 function fill(query) {
+                    var seq = ++searches;
                     hint.textContent = 'Loading NPCs...';
                     env.own('GET', 'npcs', query ? {q: query} : null).then(function (answer) {
+                        if (seq !== searches) { return; } // a newer search is on the way
                         var body = ok(answer);
                         clear(list);
                         list.appendChild(el('option', 'Choose An NPC', {value: ''}));
@@ -324,11 +327,14 @@
             function drawMp(panel, tab, where) {
                 panel.appendChild(note('How the chosen NPC feels about people, partly shaped by what it heard. Affinity runs from -100 to +100.', 'muted'));
                 var out = el('div');
+                var picks = 0;
                 picker(panel, function (npc) {
+                    var seq = ++picks;
                     clear(out);
                     out.appendChild(note('Loading...', 'muted'));
                     var history = env.inGame ? Promise.resolve(null) : env.sibling(tab.id, 'GET', 'interactions', {query: {listener: String(npc.id), limit: '20'}});
                     Promise.all([env.own('GET', 'opinions/' + npc.id), history]).then(function (answers) {
+                        if (seq !== picks) { return; } // answer for an NPC that is no longer picked
                         clear(out);
                         var body = ok(answers[0]);
                         if (!body || !body.available) {
@@ -388,9 +394,12 @@
             function drawSf(panel, tab, where) {
                 panel.appendChild(note('Letters the chosen NPC has read. The signature and the text are claims; the real author and payer stay private.', 'muted'));
                 var out = el('div');
+                var picks = 0;
                 picker(panel, function (npc) {
+                    var seq = ++picks;
                     clear(out);
                     env.own('GET', 'letters/' + npc.id).then(function (answer) {
+                        if (seq !== picks) { return; } // answer for an NPC that is no longer picked
                         clear(out);
                         var body = ok(answer);
                         if (!body || !body.available) {
