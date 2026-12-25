@@ -28,6 +28,9 @@ final class QuestionableDecisionsPlugin implements PluginInterface
 
     private const NPC_LIST = 40;
     private const LETTERS = 20;
+    // The in-game Plugins window drops a route answer over 48 KiB (PluginsView MAX_ROUTE_ANSWER_BYTES), so a game
+    // caller gets the newest letters that fit in this budget, with room left for the rest of the answer.
+    private const GAME_LETTER_BYTES = 40 * 1024;
 
     /**
      * Attaches the routes. register() must not read the database.
@@ -41,7 +44,7 @@ final class QuestionableDecisionsPlugin implements PluginInterface
         $registrar->route('GET', 'opinions/{characterId}', static fn (PluginRoute $route): ApiResponse => new ApiResponse(200,
             self::opinions($context, (int) $route->parameters['characterId'])));
         $registrar->route('GET', 'letters/{characterId}', static fn (PluginRoute $route): ApiResponse => new ApiResponse(200,
-            self::letters($context, (int) $route->parameters['characterId'])));
+            self::letters($context, (int) $route->parameters['characterId'], $route->fromGame())));
     }
 
     /**
@@ -133,11 +136,12 @@ final class QuestionableDecisionsPlugin implements PluginInterface
 
     /**
      * The letters an NPC has read, from Sealed Fates' "written_evidence" service, newest first. Only what the
-     * recipient saw: the signature, the text and the attachments, never the private author or payer.
+     * recipient saw: the signature, the text and the attachments, never the private author or payer. For a game
+     * caller, older letters past GAME_LETTER_BYTES are left out and counted in "omitted".
      *
      * @return array<string, mixed>
      */
-    private static function letters(PluginContext $context, int $characterId): array
+    private static function letters(PluginContext $context, int $characterId, bool $fromGame): array
     {
         $service = self::evidenceService($context);
         if ($service === null) {
@@ -168,7 +172,20 @@ final class QuestionableDecisionsPlugin implements PluginInterface
             ];
         }
 
-        return ['available' => true, 'npc' => ['id' => $characterId, 'name' => $npc['name']], 'letters' => $letters];
+        $omitted = 0;
+        if ($fromGame) {
+            $bytes = 0;
+            foreach ($letters as $index => $letter) {
+                $bytes += strlen((string) json_encode($letter, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)) + 1;
+                if ($bytes > self::GAME_LETTER_BYTES) {
+                    $omitted = count($letters) - $index;
+                    $letters = array_slice($letters, 0, $index);
+                    break;
+                }
+            }
+        }
+
+        return ['available' => true, 'npc' => ['id' => $characterId, 'name' => $npc['name']], 'letters' => $letters, 'omitted' => $omitted];
     }
 
     /**

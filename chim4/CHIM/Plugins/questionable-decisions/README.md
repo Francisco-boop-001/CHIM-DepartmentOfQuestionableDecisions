@@ -11,7 +11,11 @@ no data of its own. Every tab reads its plugin through that plugin's own CHIM ro
 
 1. Install the repository's `chim4/` folder as one mod in your mod manager, so `CHIM/Plugins/questionable-decisions/`
    lands directly under the game's `Data/`. There is no ESP, Papyrus script, SKSE DLL or in-game view of its own.
-2. Install the CHIM versions of the plugins you want tabs for. Each is optional:
+   There is no CHIM release ZIP yet: every ZIP on the Releases page is the CHIM (Legacy) Department. Until a release
+   ships the CHIM build, CHIM's Server Plugins may show the newest CHIM (Legacy) release as an update for this plugin.
+   Ignore it and update from the `chim4/` folder.
+2. Install the CHIM versions of the plugins you want tabs for. Each is optional. Each one's CHIM version is in its
+   own repository's `chim4/` folder once its CHIM port is merged there:
 
    | Tab | Plugin id | Repository |
    | --- | --- | --- |
@@ -42,13 +46,16 @@ state of Mind Poisoning and Sealed Fates (through their services) but not of Pri
 | Private Conversation | Points to Private Conversation's own in-game page (**Back To Plugins**) | Shows the staged and active scene, stages a scene (**Arm Or Update On Next Input**) and ends it (**End Now**) | Its routes `GET state`, `POST arm`, `POST end` |
 | Mind Poisoning | An NPC's opinions: who, affinity (-100 to +100) and relationship type | The same, plus its newest judgments | Its `opinions` service (version 1); its route `GET interactions` |
 | Sworn & Scorned | Points to its page and NPC editor tab, and to its settings | Tracking on or off, the evaluator, cast size and the job queue | Its route `GET status` |
-| Sealed Fates | The letters an NPC has read: signature, text, enclosures | The same, plus every letter of the save and its status | Its `written_evidence` service (version 1), `forRecipient()`; its route `GET letters` |
+| Sealed Fates | The letters an NPC has read: signature, text, enclosures (the newest that fit in about 40 KB; the rest are counted) | The same, plus every letter of the save and its status | Its `written_evidence` service (version 1), `forRecipient()`; its route `GET letters` |
 | Malpractice Makes Perfect | Not available | Not available | None: there is no CHIM version |
 
 The Department's own routes, under `/api/v1/plugin/questionable-decisions/`: `GET overview` (the playthrough and which
 siblings it can reach), `GET npcs?q=` (the party and nearby NPCs, or a name search), `GET opinions/{characterId}` and
-`GET letters/{characterId}`. A missing or switched-off sibling answers `{"available": false}`. Reading a tab never
-starts dialogue, a judgment or a delivery. Letters show what the recipient saw: never the private author or payer.
+`GET letters/{characterId}` (a call from the game gets the newest letters that fit in about 40 KB and an `omitted`
+count, because the in-game window drops an answer over 48 KiB). A missing or switched-off sibling answers
+`{"available": false}`, and a sibling that fails to answer gives `"error": "read_failed"`, which the tab shows as a
+read error. Reading a tab never starts dialogue, a judgment or a delivery. Letters show what the recipient saw: never
+the private author or payer.
 
 ## How the CHIM (Legacy) version maps to CHIM
 

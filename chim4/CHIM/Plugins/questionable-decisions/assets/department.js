@@ -339,6 +339,8 @@
                         var body = ok(answers[0]);
                         if (!body || !body.available) {
                             out.appendChild(note(!body ? "Can't read the opinions. Refresh to try again." : 'Mind Poisoning stopped answering. Refresh to check it.', 'warn'));
+                        } else if (body.error) {
+                            out.appendChild(note("Can't read " + (body.npc ? body.npc.name + "'s" : 'the') + ' opinions. Refresh to try again.', 'warn'));
                         } else if (!body.opinions.length) {
                             out.appendChild(note((body.npc ? body.npc.name : 'This NPC') + ' holds no opinions yet.', 'muted'));
                         } else {
@@ -406,7 +408,11 @@
                             out.appendChild(note(!body ? "Can't read the letters. Refresh to try again." : 'Sealed Fates stopped answering. Refresh to check it.', 'warn'));
                             return;
                         }
-                        if (!body.letters.length) {
+                        if (body.error) {
+                            out.appendChild(note("Can't read " + (body.npc ? body.npc.name + "'s" : 'the') + ' letters. Refresh to try again.', 'warn'));
+                            return;
+                        }
+                        if (!body.letters.length && !body.omitted) {
                             out.appendChild(note((body.npc ? body.npc.name : 'This NPC') + ' has read no letters yet.', 'muted'));
                             return;
                         }
@@ -418,6 +424,10 @@
                                 items ? note('Enclosed: ' + items + (letter.gift ? '. The sender called it a personal gift.' : '.'), 'muted') : null
                             ])]);
                         });
+                        if (body.omitted) {
+                            out.appendChild(note(body.omitted + (body.omitted === 1 ? ' older letter does' : ' older letters do')
+                                + ' not fit in this window. See them on the Sealed Fates page in the browser.', 'muted'));
+                        }
                     });
                 });
                 panel.appendChild(out);
